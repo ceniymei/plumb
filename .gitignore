@@ -10,3 +10,7 @@ model/
 
 # Local editor/agent configuration, not part of the library
 .claude/
+
+# Working notes: the original brief, and findings recorded against one
+# particular tenant. Kept locally; what mattered is in the README.
+docs/

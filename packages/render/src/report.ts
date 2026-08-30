@@ -117,12 +117,24 @@ async function renderChart(entry: BlockResult, catalog: Catalog): Promise<string
   return `<div class="chart">${svg}</div>`;
 }
 
-function blockNote(entry: BlockResult): string {
+/**
+ * What went wrong with one view.
+ *
+ * `alone` is the difference between a gap and an outage. "The rest of the page
+ * is unaffected and still correct" is a reassurance worth giving when one query
+ * out of six failed, and a plain untruth when all six did — printed six times,
+ * it tells the reader the page is fine while they look at nothing but errors.
+ */
+function blockNote(entry: BlockResult, alone: boolean): string {
+  const rest = alone
+    ? "The rest of the page is unaffected and still correct."
+    : "Every view on this page failed the same way, so this is not a problem with this view.";
+
   if (entry.error && /\b429\b|rate.?limit/i.test(entry.error)) {
-    return `<div class="note warn"><p><strong>The model is busy.</strong> This view was throttled after retrying. Reload in a moment — the other views on this page are unaffected and still correct.</p></div>`;
+    return `<div class="note warn"><p><strong>The model is busy.</strong> This view was throttled after retrying. Reload in a moment — ${rest}</p></div>`;
   }
   if (entry.error) {
-    return `<div class="note stop"><p><strong>This view could not be loaded.</strong></p><p>${escapeHtml(entry.error)}</p><p>The rest of the page is unaffected and still correct.</p></div>`;
+    return `<div class="note stop"><p><strong>This view could not be loaded.</strong></p><p>${escapeHtml(entry.error)}</p><p>${rest}</p></div>`;
   }
   if (entry.result.rows.length === 0) {
     return `<div class="note stop"><p><strong>No rows.</strong> Either nothing matches these filters, or row-level security excluded it. The query ran and came back empty.</p></div>`;
@@ -133,8 +145,8 @@ function blockNote(entry: BlockResult): string {
   return "";
 }
 
-async function renderBody(entry: BlockResult, catalog: Catalog): Promise<string> {
-  const note = blockNote(entry);
+async function renderBody(entry: BlockResult, catalog: Catalog, alone: boolean): Promise<string> {
+  const note = blockNote(entry, alone);
   const hasRows = entry.result.rows.length > 0 && !entry.error;
 
   let body = "";
@@ -162,12 +174,13 @@ async function renderBlock(
   catalog: Catalog,
   variants: Array<{ value: string; entry: BlockResult }>,
   served = false,
+  alone = true,
 ): Promise<string> {
   const block = variants[0]!.entry.block;
 
   const bodies = await Promise.all(
     variants.map(async ({ value, entry }, i) => {
-      const body = await renderBody(entry, catalog);
+      const body = await renderBody(entry, catalog, alone);
       const hidden = i === 0 ? "" : " hidden";
       return report.parameter && !served
         ? `<div class="variant" data-variant="${escapeHtml(value)}"${hidden}>${body}</div>`
@@ -269,6 +282,9 @@ export async function renderReportPage(args: {
   const variantSets =
     opts.link || results.variants.length === 0 ? [{ value: opts.selected ?? "", blocks: results.blocks }] : results.variants;
 
+  const failed = results.blocks.filter((b) => b.error).length;
+  const everythingFailed = failed > 0 && failed === results.blocks.length;
+
   const blocks = await Promise.all(
     report.blocks.map((_, index) =>
       renderBlock(
@@ -277,11 +293,10 @@ export async function renderReportPage(args: {
         catalog,
         variantSets.map((v) => ({ value: v.value, entry: v.blocks[index]! })),
         Boolean(opts.link),
+        !everythingFailed,
       ),
     ),
   );
-
-  const failed = results.blocks.filter((b) => b.error).length;
   const shared = results.blocks.filter((b) => b.shared).length;
 
   const header = `
@@ -296,6 +311,14 @@ export async function renderReportPage(args: {
         Figures are shown within your own access scope. Queried as <strong>${escapeHtml(results.identity)}</strong>.
         Someone with different permissions will correctly see different numbers for this same report.
       </div>
+      ${
+        everythingFailed
+          ? `<div class="note stop"><p><strong>Nothing on this page loaded.</strong> All
+             ${results.blocks.length} quer${results.blocks.length === 1 ? "y" : "ies"} failed, so there
+             are no figures here — not low figures, no figures. The reason is repeated under each
+             view below.</p></div>`
+          : ""
+      }
     </header>`;
 
   const footer = `

@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { createServer } from "node:http";
-import { acquireToken, config as pbi, getFreshness, LiveAdapter } from "@ceniy/plumb-powerbi";
+import { acquireToken, acquireTokenSilent, config as pbi, getFreshness, LiveAdapter } from "@ceniy/plumb-powerbi";
 import { loadCatalog } from "@ceniy/plumb-spec";
 import { FixtureAdapter, buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
 import type { Catalog, DataAdapter } from "@ceniy/plumb-spec";
@@ -28,14 +28,28 @@ async function build(): Promise<Deps> {
     };
   }
 
+  // Signing in may need a person, so it happens once, here, before the port
+  // opens. Everything after that must not: a request is not allowed to block on
+  // a device code nobody is watching for.
   const token = await acquireToken(pbi.powerbi.scopes.dataset);
+
+  const accessToken = async (): Promise<string> => {
+    const current = await acquireTokenSilent(pbi.powerbi.scopes.dataset);
+    if (!current) {
+      throw new Error(
+        "The sign-in has expired and cannot be renewed without someone present. Restart the server and sign in again.",
+      );
+    }
+    return current.accessToken;
+  };
+
   const catalog: Catalog = loadCatalog();
-  const adapter: DataAdapter = new LiveAdapter(token.accessToken, token.account);
+  const adapter: DataAdapter = new LiveAdapter(accessToken, token.account);
 
   console.log(`  live - queried as ${token.account}`);
   console.log(`  model ${catalog.modelName}, ${catalog.measures.length} measures`);
 
-  return { catalog, adapter, freshness: () => getFreshness(token.accessToken) };
+  return { catalog, adapter, freshness: async () => getFreshness(await accessToken()) };
 }
 
 /** Form posts only — there is no API surface here, and nothing accepts JSON. */

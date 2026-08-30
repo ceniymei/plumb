@@ -1,7 +1,19 @@
-import { executeQuery } from "./rest.js";
+import { executeQuery, PowerBIError } from "./rest.js";
 import { config } from "./config.js";
 import type { Cell, DataAdapter, QueryPlan, ResultRow, ResultSet } from "@ceniy/plumb-spec";
 import { toDax } from "./dax/compile.js";
+
+/**
+ * Where the token comes from.
+ *
+ * A string is right for a command that runs once and exits. A long-lived
+ * process cannot use one: a Power BI token lasts about an hour, and a server
+ * that captured its token at startup serves correct pages until lunchtime and
+ * nothing but rejections afterwards — with no restart, no crash, and nothing in
+ * the log to say why. So a caller that outlives its token passes a function
+ * instead, and is asked again on every query.
+ */
+export type TokenSource = string | (() => Promise<string>);
 
 /**
  * The real thing: one executeQueries call, with the signed-in user's token.
@@ -12,13 +24,24 @@ export class LiveAdapter implements DataAdapter {
   readonly mode = "live" as const;
 
   constructor(
-    private readonly accessToken: string,
+    private readonly token: TokenSource,
     readonly identity: string,
   ) {}
 
   async run(plan: QueryPlan): Promise<ResultSet> {
     const dax = toDax(plan);
-    const result = await executeQuery(this.accessToken, dax);
+    const accessToken = typeof this.token === "string" ? this.token : await this.token();
+
+    let result;
+    try {
+      result = await executeQuery(accessToken, dax);
+    } catch (err) {
+      // Only the message survives into the page, so the diagnosis has to travel
+      // inside it. A bare "failed with 403" is a status code, not an answer.
+      if (err instanceof PowerBIError) throw new Error(`${err.message}. ${err.likelyCause}`);
+      throw err;
+    }
+
     const rows = normalizeRows(result.rows, plan);
 
     // The API stops at whichever cap it hits first: 100k rows, 1M values, or

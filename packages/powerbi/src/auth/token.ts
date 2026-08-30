@@ -1,6 +1,10 @@
 import { readFileSync, writeFileSync, existsSync, chmodSync } from "node:fs";
 import { PublicClientApplication, type AuthenticationResult, LogLevel } from "@azure/msal-node";
 import { config } from "../config.js";
+import { decodeTokenClaims } from "./claims.js";
+
+/** Re-exported here because this is where callers look for it. */
+export { decodeTokenClaims } from "./claims.js";
 
 /**
  * Delegated sign-in for the CLI.
@@ -179,14 +183,6 @@ function fromSuppliedToken(raw: string): TokenInfo {
     scopes: String(claims["scp"] ?? "").split(" ").filter(Boolean),
     expiresOn,
   };
-}
-
-/** Decodes the JWT payload without verifying it — for inspecting `scp`, checklist 1.1. */
-export function decodeTokenClaims(accessToken: string): Record<string, unknown> {
-  const part = accessToken.split(".")[1];
-  if (!part) throw new Error("Access token is not a JWT.");
-  const json = Buffer.from(part.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-  return JSON.parse(json) as Record<string, unknown>;
 }
 
 /** Drops the cached account so the next call prompts for a different user. */

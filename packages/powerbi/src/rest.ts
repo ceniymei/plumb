@@ -1,4 +1,5 @@
 import { config } from "./config.js";
+import { expiredAt } from "./auth/claims.js";
 
 export interface DaxRow {
   [column: string]: string | number | boolean | null;
@@ -36,9 +37,25 @@ export class PowerBIError extends Error {
   }
 }
 
-function classify(status: number, body: string): { kind: PowerBIErrorKind; likelyCause: string } {
+/**
+ * A rejected call, explained.
+ *
+ * The token is passed in for one reason: a token that died an hour ago comes
+ * back as 401 or 403, indistinguishable from a scope that was never granted.
+ * Telling the reader to go check their scopes when the real answer is "sign in
+ * again" costs an afternoon, and we can tell the difference locally — the
+ * expiry is written on the token we just sent.
+ */
+function classify(status: number, body: string, accessToken?: string): { kind: PowerBIErrorKind; likelyCause: string } {
   const lower = body.toLowerCase();
   if (status === 401 || status === 403) {
+    const dead = accessToken ? expiredAt(accessToken) : null;
+    if (dead) {
+      return {
+        kind: "unauthorized",
+        likelyCause: `The access token expired at ${dead.toISOString()}, so this was rejected before permissions were ever considered. Sign in again.`,
+      };
+    }
     if (lower.includes("license") || lower.includes("powerbifreeuser")) {
       return { kind: "license", likelyCause: "Account's license is insufficient for this capacity. Record this — it is a real finding, not a bug." };
     }
@@ -122,7 +139,7 @@ async function executeQueryOnce(
   const elapsedMs = Date.now() - started;
 
   if (!res.ok) {
-    const { kind, likelyCause } = classify(res.status, text);
+    const { kind, likelyCause } = classify(res.status, text, accessToken);
     const retryAfter = Number(res.headers.get("Retry-After") ?? "") || null;
     throw new PowerBIError(kind, `executeQueries failed with ${res.status}`, res.status, text, likelyCause, retryAfter);
   }
@@ -149,7 +166,7 @@ export async function getDataset(accessToken: string, workspaceId: string, datas
   });
   const text = await res.text();
   if (!res.ok) {
-    const { kind, likelyCause } = classify(res.status, text);
+    const { kind, likelyCause } = classify(res.status, text, accessToken);
     throw new PowerBIError(kind, `GET dataset failed with ${res.status}`, res.status, text, likelyCause);
   }
   return JSON.parse(text);

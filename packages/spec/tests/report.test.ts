@@ -333,6 +333,40 @@ describe("rendering", () => {
     expect(html).toContain("could not be loaded");
     // The block that worked is still on the page and still correct.
     expect(html).toContain("Headline");
+    expect(html).toContain("The rest of the page is unaffected and still correct");
+  });
+
+  it("does not claim the rest of the page is fine when every block failed", async () => {
+    const doc = ReportDocSchema.parse(
+      report({
+        blocks: [
+          { type: "kpi", title: "Headline", width: "full", filters: [], measures: ["Total Sales"] },
+          {
+            type: "chart",
+            chart: "bar",
+            title: "Total Sales by region",
+            width: "half",
+            filters: [],
+            measures: ["Total Sales"],
+            groupBy: ["Region.Region"],
+          },
+        ],
+      }),
+    );
+
+    // What an expired token looks like from up here: nothing works, and every
+    // block fails for the same reason.
+    const adapter = new FixtureAdapter("a");
+    adapter.run = async () => {
+      throw new Error("executeQueries failed with 403. The access token expired.");
+    };
+
+    const results = await executeReport({ report: doc, catalog, adapter, concurrency: 1 });
+    const html = await renderReportPage({ report: doc, catalog, results });
+
+    expect(results.blocks.filter((b) => b.error)).toHaveLength(2);
+    expect(html).toContain("Nothing on this page loaded");
+    expect(html).not.toContain("The rest of the page is unaffected");
   });
 });
 

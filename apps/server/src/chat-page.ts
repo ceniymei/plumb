@@ -54,7 +54,7 @@ const CHAT_CSS = `${REPORT_CSS}
     animation: pulse 1.1s ease-in-out infinite;
   }
   @keyframes pulse { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
-  form[data-slow] button[disabled], form[data-slow] input[disabled] { opacity: .55; cursor: default; }
+  form[data-slow] button[disabled], form[data-slow] input[readonly] { opacity: .55; cursor: default; }
 `;
 
 function turnView(turn: Turn): string {
@@ -102,7 +102,11 @@ function workingScript(): string {
     form.addEventListener("submit", function () {
       var note = document.getElementById("working");
       if (note) note.className = "working on";
-      form.querySelectorAll("button, input").forEach(function (el) { el.disabled = true; });
+      // Buttons only. A disabled input is not submitted, so disabling the
+      // message and the conversation id would post an empty form — the request
+      // would come back instantly having done nothing at all.
+      form.querySelectorAll("button").forEach(function (el) { el.disabled = true; });
+      form.querySelectorAll("input[type=text]").forEach(function (el) { el.readOnly = true; });
     });
   });
 })();

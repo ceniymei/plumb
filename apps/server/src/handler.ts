@@ -111,12 +111,28 @@ function indexPage(): string {
  */
 async function chat(body: URLSearchParams, deps: Deps): Promise<Reply> {
   const conversation = getConversation(body.get("conversation") ?? "");
-  if (!conversation) return redirect("/");
+
+  // Bouncing to a fresh page here is what made this confusing to diagnose: the
+  // message vanished, the page looked untouched, and nothing said why. Say why.
+  if (!conversation) return html(410, lostConversation(body.get("message")));
 
   const message = (body.get("message") ?? "").trim();
-  if (message) await send(conversation, message, deps.catalog);
+  if (!message) return redirect(`/chat/${conversation.id}`);
 
+  await send(conversation, message, deps.catalog);
   return redirect(`/chat/${conversation.id}`);
+}
+
+function lostConversation(message: string | null): string {
+  return page(
+    "That conversation has ended",
+    `<h1>That conversation has ended</h1>
+     <div class="note warn">
+       <p>Conversations are held in memory, so restarting the server clears them.</p>
+       ${message ? `<p>What you asked was: <strong>${escape(message)}</strong></p>` : ""}
+     </div>
+     <p class="question"><a href="/">Start another</a> — or open one you saved from <a href="/saved">saved reports</a>.</p>`,
+  );
 }
 
 async function saveFromChat(body: URLSearchParams, deps: Deps): Promise<Reply> {

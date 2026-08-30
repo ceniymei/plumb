@@ -233,8 +233,10 @@ rejected edit is not a reason to lose the report.
 A form post and a full reload, so a message cannot arrive as anything but text.
 One hand-written script rides along and does exactly one thing: say that a turn
 is in progress, because ten seconds of a bare browser spinner is not something to
-ship on principle. It is progressive — with scripting off, every form still
-submits and the page still reloads with the answer. Served report pages carry no
+ship on principle. It disables the button and marks the text read-only — never `disabled`, because
+a disabled control is not submitted and the form would post empty. It is
+progressive — with scripting off, every form still submits and the page still
+reloads with the answer. Served report pages carry no
 script at all.
 
 The invariant was never "no JavaScript". It is that nothing generated becomes

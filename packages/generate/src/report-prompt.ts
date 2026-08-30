@@ -78,8 +78,10 @@ CHOOSING BLOCK TYPES
   be the same kind of quantity — never a currency next to a percentage, because
   the percentage disappears against the currency's scale rather than looking
   small. Put those in a table, or in two charts.
-- "chart" + "line": movement across an orderable dimension. Exactly one grouping,
-  and that grouping must be marked orderable in the catalog. If no orderable
+- "chart" + "line": movement across an orderable dimension. The *first* grouping
+  is the x axis and must be marked orderable in the catalog. A second grouping is
+  optional and draws one line per value — that is how to compare two regions, or
+  two channels, over time. Put the orderable dimension first. If no orderable
   dimension exists, do not produce a line chart at all.
 - "chart" + "donut": shares of a whole. Exactly one measure, one grouping, and a
   limit of 8 or fewer. Only when the parts genuinely sum to something meaningful

@@ -44,7 +44,9 @@ looking and unowned, which is worse than no answer.
 merged shape a block executes with, filters inherited and all — not to a
 lookalike. Each failure names the rule and the path that tripped it.
 
-**Refuse to draw the misleading picture.** A time axis whose values sort
+**Refuse to draw the misleading picture.** A line drawn across something with no
+order — including the case where an orderable dimension is present but second, so
+the chart would be drawn across the wrong one. A time axis whose values sort
 alphabetically, a percentage sharing an axis with a currency, a thousand bars, a
 donut of averages, a chart title naming a measure the chart does not read: all
 rejected. None of these produce an error anywhere else. They render, and they

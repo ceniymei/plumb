@@ -183,19 +183,28 @@ export function checkRules(spec: Validatable, catalog: Catalog, prefix = ""): Va
 
   // ---- 4.3 chart type has to match the shape of the data ----------------
   if (spec.chart === "line") {
-    if (spec.groupBy.length !== 1) {
+    // The first grouping is the x axis; a second, if present, becomes one line
+    // per value. "Sales by month for each continent" is an ordinary chart, and
+    // forbidding it would be a limit of this rule rather than of the drawing.
+    if (spec.groupBy.length === 0) {
       errors.push({
         rule: "4.3-chart-shape",
-        path: at("chart"),
-        message: `A line chart needs exactly one grouping to act as the x axis; this spec has ${spec.groupBy.length}.`,
+        path: at("groupBy"),
+        message: "A line chart needs a grouping to act as the x axis.",
       });
     } else {
       const axis = findDimension(catalog, spec.groupBy[0]!);
       if (axis && !axis.orderable) {
+        // Order matters: the *first* grouping is the axis. A second orderable
+        // one being present does not save it — the chart would still be drawn
+        // across something with no order.
+        const orderableElsewhere = spec.groupBy.slice(1).some((id) => findDimension(catalog, id)?.orderable);
         errors.push({
           rule: "4.3-chart-shape",
-          path: "groupBy.0",
-          message: `"${axis.id}" has no meaningful order, so it cannot be a line chart x axis. Use a bar chart, or group by a time dimension.`,
+          path: at("groupBy.0"),
+          message: orderableElsewhere
+            ? `A line chart is drawn across its first grouping, and "${axis.id}" has no meaningful order. Put the orderable dimension first; the other becomes one line per value.`
+            : `"${axis.id}" has no meaningful order, so it cannot be a line chart x axis. Use a bar chart, or group by a time dimension.`,
         });
       }
     }

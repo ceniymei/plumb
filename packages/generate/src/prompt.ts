@@ -67,7 +67,9 @@ CHOOSING THE SHAPE
   set limit to N.
 - A single number, or more than two groupings, or several measures side by side:
   chart "table".
-- A line chart needs exactly one grouping, and that grouping must be orderable.
+- A line chart is drawn across its first grouping, which must be orderable. A
+  second grouping draws one line per value, which is how to compare things over
+  time. Put the orderable dimension first.
 - Group by at most two dimensions.
 - A chart grouped by a dimension whose catalog entry shows only a *sample* of its
   values has too many categories to draw. Set a limit and make it a top-N, or use

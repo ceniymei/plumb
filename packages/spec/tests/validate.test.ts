@@ -106,10 +106,6 @@ describe("4.3 chart type has to match the data shape", () => {
     expect(validateSpec(base({ chart: "line", groupBy: ["Date.Month"] }), catalog).ok).toBe(true);
   });
 
-  it("rejects a line chart with two groupings", () => {
-    expect(rules(base({ chart: "line", groupBy: ["Date.Month", "Region.Region"] }))).toContain("4.3-chart-shape");
-  });
-
   it("rejects a bar chart with nothing to put on the x axis", () => {
     expect(rules(base({ chart: "bar", groupBy: [] }))).toContain("4.3-chart-shape");
   });
@@ -323,5 +319,38 @@ describe("time axes are exempt from the top-N rule", () => {
     // Date.Month is sampled, but a top-N over it would take the largest months
     // rather than the latest, which answers a different question.
     expect(validateSpec(base({ chart: "line", groupBy: ["Date.Month"] }), catalog).ok).toBe(true);
+  });
+})
+
+describe("a line chart may compare series", () => {
+  it("accepts a second grouping as one line per value", () => {
+    // "Sales by month for each region" is an ordinary chart, and the renderer
+    // has always drawn it. Forbidding it was a limit of the rule, not the paper.
+    expect(
+      validateSpec(base({ chart: "line", groupBy: ["Date.Month", "Region.Region"] }), catalog).ok,
+    ).toBe(true);
+  });
+
+  it("still refuses an unorderable x axis", () => {
+    expect(rules(base({ chart: "line", groupBy: ["Region.Region"] }))).toContain("4.3-chart-shape");
+  });
+
+  it("refuses the orderable dimension being second, and says which way round", () => {
+    // Drawn across region with a line per month: renders, means nothing.
+    const result = validateSpec(base({ chart: "line", groupBy: ["Region.Region", "Date.Month"] }), catalog);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors[0]!.message).toMatch(/Put the orderable dimension first/);
+  });
+
+  it("refuses a line chart with no grouping at all", () => {
+    expect(rules(base({ chart: "line", groupBy: [] }))).toContain("4.3-chart-shape");
+  });
+
+  it("still refuses two groupings alongside two measures", () => {
+    // Two series dimensions and two measures is more than one chart can carry.
+    expect(
+      rules(base({ chart: "line", groupBy: ["Date.Month", "Region.Region"], measures: ["Total Sales", "Total Cost"] })),
+    ).toContain("4.3-chart-shape");
   });
 })

@@ -1,5 +1,5 @@
 {
-  "name": "@plumb/powerbi",
+  "name": "@ceniy/plumb-powerbi",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@plumb/spec": "*",
+    "@ceniy/plumb-spec": "*",
     "@azure/msal-node": "^2.16.2",
     "dotenv": "^16.4.7"
   }

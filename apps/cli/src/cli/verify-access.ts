@@ -1,12 +1,12 @@
-import { config as pbi } from "@plumb/powerbi";
+import { config as pbi } from "@ceniy/plumb-powerbi";
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { resolveDataMode } from "../config.js";
-import { acquireToken, decodeTokenClaims, signOutAll } from "@plumb/powerbi";
-import { executeQuery, PowerBIError } from "@plumb/powerbi";
-import { FixtureAdapter } from "@plumb/spec/fixture";
-import { buildFixtureCatalog } from "@plumb/spec/fixture";
-import { compile } from "@plumb/powerbi";
-import { ReportSpecSchema } from "@plumb/spec";
+import { acquireToken, decodeTokenClaims, signOutAll } from "@ceniy/plumb-powerbi";
+import { executeQuery, PowerBIError } from "@ceniy/plumb-powerbi";
+import { FixtureAdapter } from "@ceniy/plumb-spec/fixture";
+import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import { compile } from "@ceniy/plumb-powerbi";
+import { ReportSpecSchema } from "@ceniy/plumb-spec";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 import { describeToken, explain401 } from "./diagnose.js";
 

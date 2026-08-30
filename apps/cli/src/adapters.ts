@@ -1,7 +1,7 @@
 import { resolveDataMode } from "./config.js";
-import { FixtureAdapter } from "@plumb/spec/fixture";
-import { acquireToken, config as pbi, LiveAdapter } from "@plumb/powerbi";
-import type { DataAdapter } from "@plumb/spec";
+import { FixtureAdapter } from "@ceniy/plumb-spec/fixture";
+import { acquireToken, config as pbi, LiveAdapter } from "@ceniy/plumb-powerbi";
+import type { DataAdapter } from "@ceniy/plumb-spec";
 
 export interface AdapterOptions {
   /** Fixture identity key ("a", "b", "c"). Ignored in live mode. */

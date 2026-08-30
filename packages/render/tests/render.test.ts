@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildFixtureCatalog } from "@plumb/spec/fixture";
-import { FixtureAdapter } from "@plumb/spec/fixture";
-import { compile } from "@plumb/powerbi";
-import { ReportSpecSchema } from "@plumb/spec";
-import { renderReport, renderRefusal } from "@plumb/render";
-import { normalizeRows } from "@plumb/powerbi";
+import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import { FixtureAdapter } from "@ceniy/plumb-spec/fixture";
+import { compile } from "@ceniy/plumb-powerbi";
+import { ReportSpecSchema } from "@ceniy/plumb-spec";
+import { renderReport, renderRefusal } from "@ceniy/plumb-render";
+import { normalizeRows } from "@ceniy/plumb-powerbi";
 
 const catalog = buildFixtureCatalog();
 

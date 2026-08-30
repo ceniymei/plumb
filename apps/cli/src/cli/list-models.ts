@@ -1,6 +1,6 @@
-import { config as pbi } from "@plumb/powerbi";
+import { config as pbi } from "@ceniy/plumb-powerbi";
 import { havePowerBI } from "../config.js";
-import { acquireToken, decodeTokenClaims } from "@plumb/powerbi";
+import { acquireToken, decodeTokenClaims } from "@ceniy/plumb-powerbi";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 import { explain401 } from "./diagnose.js";
 

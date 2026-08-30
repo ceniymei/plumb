@@ -1,6 +1,6 @@
-import { buildFixtureCatalog } from "@plumb/spec/fixture";
-import type { Catalog } from "@plumb/spec";
-import { DEFAULT_CATALOG_PATH, loadCatalog } from "@plumb/spec";
+import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import type { Catalog } from "@ceniy/plumb-spec";
+import { DEFAULT_CATALOG_PATH, loadCatalog } from "@ceniy/plumb-spec";
 import { resolveDataMode } from "./config.js";
 
 /**

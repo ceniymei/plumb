@@ -1,7 +1,7 @@
-import type { Catalog, DataAdapter } from "@plumb/spec";
-import { describeRebind, executeReport, rebind, validateReport, formatErrors } from "@plumb/spec";
-import { renderReportPage } from "@plumb/render";
-import type { ModelFreshness } from "@plumb/powerbi";
+import type { Catalog, DataAdapter } from "@ceniy/plumb-spec";
+import { describeRebind, executeReport, rebind, validateReport, formatErrors } from "@ceniy/plumb-spec";
+import { renderReportPage } from "@ceniy/plumb-render";
+import type { ModelFreshness } from "@ceniy/plumb-powerbi";
 import { loadReport, listReports } from "./store.js";
 import { page } from "./pages.js";
 

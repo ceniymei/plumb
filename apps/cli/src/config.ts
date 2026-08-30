@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { havePowerBI } from "@plumb/powerbi";
+import { havePowerBI } from "@ceniy/plumb-powerbi";
 
 export { havePowerBI };
 

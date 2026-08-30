@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildFixtureCatalog } from "@plumb/spec/fixture";
-import { compile, toDax } from "@plumb/powerbi";
-import { toPlan } from "@plumb/spec";
-import { ReportSpecSchema } from "@plumb/spec";
-import { daxString, daxColumn, daxTable, daxNumber } from "@plumb/powerbi";
+import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import { compile, toDax } from "@ceniy/plumb-powerbi";
+import { toPlan } from "@ceniy/plumb-spec";
+import { ReportSpecSchema } from "@ceniy/plumb-spec";
+import { daxString, daxColumn, daxTable, daxNumber } from "@ceniy/plumb-powerbi";
 
 const catalog = buildFixtureCatalog();
 

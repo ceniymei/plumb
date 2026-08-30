@@ -1,4 +1,4 @@
-import type { Catalog } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
 import { renderCatalog } from "./prompt.js";
 
 export const REPORT_SYSTEM_PROMPT = `You turn a business question into a report specification: several views on one

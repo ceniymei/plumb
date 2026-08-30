@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildFixtureCatalog } from "@plumb/spec/fixture";
-import { FixtureAdapter } from "@plumb/spec/fixture";
-import { ReportDocSchema } from "@plumb/spec";
-import { effectiveFilters, toValidatable, validateReport } from "@plumb/spec";
+import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import { FixtureAdapter } from "@ceniy/plumb-spec/fixture";
+import { ReportDocSchema } from "@ceniy/plumb-spec";
+import { effectiveFilters, toValidatable, validateReport } from "@ceniy/plumb-spec";
 import { executeReport } from "../src/execute.js";
-import { renderReportPage } from "@plumb/render";
+import { renderReportPage } from "@ceniy/plumb-render";
 
 const catalog = buildFixtureCatalog();
 

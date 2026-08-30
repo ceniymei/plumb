@@ -1,5 +1,5 @@
 {
-  "name": "@plumb/cli",
+  "name": "@ceniy/plumb-cli",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -8,11 +8,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@plumb/spec": "*",
-    "@plumb/render": "*",
-    "@plumb/powerbi": "*",
+    "@ceniy/plumb-spec": "*",
+    "@ceniy/plumb-render": "*",
+    "@ceniy/plumb-powerbi": "*",
     "dotenv": "^16.4.7",
     "openai": "^4.77.0",
-    "@plumb/server": "*"
+    "@ceniy/plumb-server": "*"
   }
 }

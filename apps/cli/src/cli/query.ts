@@ -1,7 +1,7 @@
-import { config as pbi } from "@plumb/powerbi";
+import { config as pbi } from "@ceniy/plumb-powerbi";
 import { writeFileSync } from "node:fs";
-import { acquireToken } from "@plumb/powerbi";
-import { executeQuery, PowerBIError } from "@plumb/powerbi";
+import { acquireToken } from "@ceniy/plumb-powerbi";
+import { executeQuery, PowerBIError } from "@ceniy/plumb-powerbi";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 import { describeToken } from "./diagnose.js";
 

@@ -1,6 +1,6 @@
-import type { Catalog } from "@plumb/spec";
-import { findDimension } from "@plumb/spec";
-import { RefusalSchema, type GenerationResult, type Filter } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
+import { findDimension } from "@ceniy/plumb-spec";
+import { RefusalSchema, type GenerationResult, type Filter } from "@ceniy/plumb-spec";
 import { SPEC_RESPONSE_SCHEMA, type WireResponse, type WireSpec } from "./wire-schema.js";
 import { SYSTEM_PROMPT, buildUserMessage } from "./prompt.js";
 import { complete } from "./client.js";

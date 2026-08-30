@@ -1,4 +1,4 @@
-import { decodeTokenClaims } from "@plumb/powerbi";
+import { decodeTokenClaims } from "@ceniy/plumb-powerbi";
 import { bold, dim, green, red, heading } from "./args.js";
 
 /**

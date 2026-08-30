@@ -1,5 +1,5 @@
-import type { Catalog, PlanColumn, PlanFilter, PlanSort, QueryPlan, ReportSpec } from "@plumb/spec";
-import { toPlan } from "@plumb/spec";
+import type { Catalog, PlanColumn, PlanFilter, PlanSort, QueryPlan, ReportSpec } from "@ceniy/plumb-spec";
+import { toPlan } from "@ceniy/plumb-spec";
 import { daxBoolean, daxColumn, daxDate, daxMeasure, daxNameLiteral, daxNumber, daxString } from "./escape.js";
 
 /**

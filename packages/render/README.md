@@ -1,4 +1,4 @@
-# @plumb/render
+# @ceniy/plumb-render
 
 A specification and its rows in, HTML out.
 

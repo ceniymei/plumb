@@ -1,9 +1,9 @@
 import "dotenv/config";
 import { createServer } from "node:http";
-import { acquireToken, config as pbi, getFreshness, LiveAdapter } from "@plumb/powerbi";
-import { loadCatalog } from "@plumb/spec";
-import { FixtureAdapter, buildFixtureCatalog } from "@plumb/spec/fixture";
-import type { Catalog, DataAdapter } from "@plumb/spec";
+import { acquireToken, config as pbi, getFreshness, LiveAdapter } from "@ceniy/plumb-powerbi";
+import { loadCatalog } from "@ceniy/plumb-spec";
+import { FixtureAdapter, buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import type { Catalog, DataAdapter } from "@ceniy/plumb-spec";
 import { handle, type Deps } from "./handler.js";
 
 /**

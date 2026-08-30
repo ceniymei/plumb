@@ -1,4 +1,4 @@
-import { REPORT_CSS, page as shell } from "@plumb/render";
+import { REPORT_CSS, page as shell } from "@ceniy/plumb-render";
 
 /** Server pages that are not reports — the index, and the ways a report can fail. */
 export function page(title: string, body: string): string {

@@ -1,10 +1,10 @@
-import { config as pbi } from "@plumb/powerbi";
+import { config as pbi } from "@ceniy/plumb-powerbi";
 import { resolveDataMode } from "../config.js";
-import { acquireToken, acquireTokenSilent, decodeTokenClaims } from "@plumb/powerbi";
-import { retrieveCatalog, enrichSampleValues } from "@plumb/powerbi";
-import { auditSampleValues } from "@plumb/spec";
-import { buildFixtureCatalog } from "@plumb/spec/fixture";
-import { saveCatalog, DEFAULT_CATALOG_PATH } from "@plumb/spec";
+import { acquireToken, acquireTokenSilent, decodeTokenClaims } from "@ceniy/plumb-powerbi";
+import { retrieveCatalog, enrichSampleValues } from "@ceniy/plumb-powerbi";
+import { auditSampleValues } from "@ceniy/plumb-spec";
+import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import { saveCatalog, DEFAULT_CATALOG_PATH } from "@ceniy/plumb-spec";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 
 /**

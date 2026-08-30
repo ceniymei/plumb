@@ -1,4 +1,4 @@
-import { finish } from "@plumb/spec";
+import { finish } from "@ceniy/plumb-spec";
 import type {
   Catalog,
   CatalogDimension,
@@ -6,7 +6,7 @@ import type {
   CatalogRelationship,
   DimensionType,
   MeasureKind,
-} from "@plumb/spec";
+} from "@ceniy/plumb-spec";
 import type { DaxRow } from "./rest.js";
 import type { TmdlModel } from "./metadata/tmdl.js";
 

@@ -1,10 +1,10 @@
 import * as vega from "vega";
 import { compile as vegaLiteCompile } from "vega-lite";
-import type { Catalog } from "@plumb/spec";
-import { findDimension } from "@plumb/spec";
-import type { ReportSpec, Refusal } from "@plumb/spec";
-import type { ResultSet } from "@plumb/spec";
-import type { ValidationError } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
+import { findDimension } from "@ceniy/plumb-spec";
+import type { ReportSpec, Refusal } from "@ceniy/plumb-spec";
+import type { ResultSet } from "@ceniy/plumb-spec";
+import type { ValidationError } from "@ceniy/plumb-spec";
 import { toVegaLite } from "./vega.js";
 import { escapeHtml, formatCell, measureKind } from "./format.js";
 import { SINGLE_CSS, page as shellPage } from "./shell.js";

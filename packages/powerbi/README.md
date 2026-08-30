@@ -1,4 +1,4 @@
-# @plumb/powerbi
+# @ceniy/plumb-powerbi
 
 The Power BI / Fabric adapter: catalog retrieval, DAX compilation, query
 execution, and TMDL model editing.

@@ -1,4 +1,4 @@
-import type { Catalog } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
 
 /**
  * The catalog is rendered as text, not JSON, because the model reads it better

@@ -1,5 +1,5 @@
 {
-  "name": "@plumb/server",
+  "name": "@ceniy/plumb-server",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -10,9 +10,9 @@
     "./handler": "./src/handler.ts"
   },
   "dependencies": {
-    "@plumb/spec": "*",
-    "@plumb/render": "*",
-    "@plumb/powerbi": "*",
+    "@ceniy/plumb-spec": "*",
+    "@ceniy/plumb-render": "*",
+    "@ceniy/plumb-powerbi": "*",
     "dotenv": "^16.4.7"
   }
 }

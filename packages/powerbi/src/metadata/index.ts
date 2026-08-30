@@ -1,4 +1,4 @@
-import type { Catalog, CatalogDimension } from "@plumb/spec";
+import type { Catalog, CatalogDimension } from "@ceniy/plumb-spec";
 import {
   catalogFromInfoDax,
   catalogFromTmdl,

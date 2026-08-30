@@ -1,7 +1,7 @@
-import type { Catalog } from "@plumb/spec";
-import { findDimension } from "@plumb/spec";
-import type { Filter, Refusal } from "@plumb/spec";
-import { RefusalSchema } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
+import { findDimension } from "@ceniy/plumb-spec";
+import type { Filter, Refusal } from "@ceniy/plumb-spec";
+import { RefusalSchema } from "@ceniy/plumb-spec";
 import { REPORT_RESPONSE_SCHEMA, type WireBlock, type WireReport, type WireReportFilter, type WireReportResponse } from "./report-schema.js";
 import { REPORT_SYSTEM_PROMPT, buildReportMessage } from "./report-prompt.js";
 import { complete } from "./client.js";

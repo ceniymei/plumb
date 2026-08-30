@@ -13,8 +13,12 @@ more; being able to state, and test, what the generated thing is *not permitted*
 to do is where the work is.
 
 ```bash
-npm install && npm test
+git clone https://github.com/ceniy/plumb && cd plumb && npm install && npm test
 ```
+
+Nothing is published to npm yet. To depend on it from another project, install
+from git — `npm i github:ceniy/plumb` — or work in the repository directly. The
+packages are named `@ceniy/plumb-*` for when that changes.
 
 ```bash
 npm run report -- --spec examples/report.json --out out/report.html

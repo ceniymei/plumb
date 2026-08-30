@@ -1,12 +1,12 @@
-import type { Catalog } from "@plumb/spec";
-import { findDimension } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
+import { findDimension } from "@ceniy/plumb-spec";
 /** Everything the chart builder needs, from a v0.1 spec or a v0.2 block alike. */
 export interface Chartable {
   chart: "line" | "bar" | "donut" | "table";
   measures: string[];
   groupBy: string[];
 }
-import type { ResultRow } from "@plumb/spec";
+import type { ResultRow } from "@ceniy/plumb-spec";
 import { d3Format, measureKind } from "./format.js";
 
 /**

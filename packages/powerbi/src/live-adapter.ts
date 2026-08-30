@@ -1,6 +1,6 @@
 import { executeQuery } from "./rest.js";
 import { config } from "./config.js";
-import type { Cell, DataAdapter, QueryPlan, ResultRow, ResultSet } from "@plumb/spec";
+import type { Cell, DataAdapter, QueryPlan, ResultRow, ResultSet } from "@ceniy/plumb-spec";
 import { toDax } from "./dax/compile.js";
 
 /**

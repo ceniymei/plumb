@@ -1,5 +1,5 @@
-import type { Catalog, MeasureKind } from "@plumb/spec";
-import { findMeasure } from "@plumb/spec";
+import type { Catalog, MeasureKind } from "@ceniy/plumb-spec";
+import { findMeasure } from "@ceniy/plumb-spec";
 
 /** d3-format specifiers, which is what Vega-Lite speaks. */
 export function d3Format(kind: MeasureKind): string {

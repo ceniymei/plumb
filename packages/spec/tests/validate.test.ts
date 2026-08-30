@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildFixtureCatalog } from "@plumb/spec/fixture";
-import { validateSpec } from "@plumb/spec";
+import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
+import { validateSpec } from "@ceniy/plumb-spec";
 
 const catalog = buildFixtureCatalog();
 
@@ -192,7 +192,7 @@ describe("failures name the rule that tripped", () => {
 
 describe("catalog inference on real-world identifiers", () => {
   it("recognises a time table whose name is underscore-separated", async () => {
-    const { catalogFromInfoDax } = await import("@plumb/powerbi");
+    const { catalogFromInfoDax } = await import("@ceniy/plumb-powerbi");
     const built = catalogFromInfoDax(
       [],
       [
@@ -214,7 +214,7 @@ describe("catalog inference on real-world identifiers", () => {
   });
 
   it("drops keys and implicitly-aggregated numerics, keeping real groupings", async () => {
-    const { catalogFromInfoDax } = await import("@plumb/powerbi");
+    const { catalogFromInfoDax } = await import("@ceniy/plumb-powerbi");
     const built = catalogFromInfoDax(
       [],
       [
@@ -229,7 +229,7 @@ describe("catalog inference on real-world identifiers", () => {
   });
 
   it("warns loudly when the model has no measures at all", async () => {
-    const { catalogFromInfoDax } = await import("@plumb/powerbi");
+    const { catalogFromInfoDax } = await import("@ceniy/plumb-powerbi");
     const built = catalogFromInfoDax([], [], { modelId: "m", modelName: "m", retrievedAs: "user" });
     expect(built.warnings.join(" ")).toMatch(/no measures/i);
   });
@@ -237,7 +237,7 @@ describe("catalog inference on real-world identifiers", () => {
 
 describe("sample value completeness", () => {
   it("counts rows, not surviving values, so a blank row cannot fake completeness", async () => {
-    const { summariseSampleValues } = await import("@plumb/powerbi");
+    const { summariseSampleValues } = await import("@ceniy/plumb-powerbi");
 
     // 51 rows for a limit of 50: one more than asked for, so the column has more
     // values than we hold. DAX VALUES() puts a blank in there, and filtering it
@@ -251,7 +251,7 @@ describe("sample value completeness", () => {
   });
 
   it("reports a small domain as complete", async () => {
-    const { summariseSampleValues } = await import("@plumb/powerbi");
+    const { summariseSampleValues } = await import("@ceniy/plumb-powerbi");
     const summary = summariseSampleValues([{ v: "M" }, { v: "F" }, { v: null }], 50);
     expect(summary.complete).toBe(true);
     expect(summary.values).toEqual(["M", "F"]);
@@ -260,7 +260,7 @@ describe("sample value completeness", () => {
 
 describe("orderability of text columns", () => {
   async function audit(dim: Record<string, unknown>) {
-    const { auditSampleValues } = await import("@plumb/spec");
+    const { auditSampleValues } = await import("@ceniy/plumb-spec");
     const base = catalog.dimensions[0]!;
     const result = auditSampleValues({
       ...catalog,

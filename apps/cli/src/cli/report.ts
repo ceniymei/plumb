@@ -1,14 +1,14 @@
 import { currentCatalog } from "../catalog.js";
 import { writeFileSync, readFileSync } from "node:fs";
 import { describeLlm, haveLlm, llmSetupHint, resolveDataMode } from "../config.js";
-import { DEFAULT_CATALOG_PATH } from "@plumb/spec";
+import { DEFAULT_CATALOG_PATH } from "@ceniy/plumb-spec";
 import { createAdapter } from "../adapters.js";
 import { answerWithReport } from "../pipeline.js";
-import { validateReport, bindSpec } from "@plumb/spec";
-import { executeReport } from "@plumb/spec";
-import { renderReportPage } from "@plumb/render";
-import { formatErrors } from "@plumb/spec";
-import type { Catalog, ReportDoc } from "@plumb/spec";
+import { validateReport, bindSpec } from "@ceniy/plumb-spec";
+import { executeReport } from "@ceniy/plumb-spec";
+import { renderReportPage } from "@ceniy/plumb-render";
+import { formatErrors } from "@ceniy/plumb-spec";
+import type { Catalog, ReportDoc } from "@ceniy/plumb-spec";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 
 /**
@@ -130,7 +130,7 @@ async function main(): Promise<void> {
  * promise that says so, here, rather than failing obscurely later.
  */
 async function save(id: string, report: ReportDoc, catalog: Catalog): Promise<void> {
-  const { saveReport } = await import("@plumb/server/store");
+  const { saveReport } = await import("@ceniy/plumb-server/store");
   const bound = bindSpec(report, catalog, new Date().toISOString());
   const path = saveReport(id, bound);
 

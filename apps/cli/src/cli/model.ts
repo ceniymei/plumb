@@ -1,12 +1,12 @@
-import { config as pbi } from "@plumb/powerbi";
+import { config as pbi } from "@ceniy/plumb-powerbi";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
-import { acquireToken } from "@plumb/powerbi";
-import { decodePart, encodePart, getDefinition, updateDefinition, FabricError, type DefinitionPart } from "@plumb/powerbi";
-import { parseTmdl } from "@plumb/powerbi";
-import { probeInfoDax } from "@plumb/powerbi";
-import { acquireTokenSilent } from "@plumb/powerbi";
+import { acquireToken } from "@ceniy/plumb-powerbi";
+import { decodePart, encodePart, getDefinition, updateDefinition, FabricError, type DefinitionPart } from "@ceniy/plumb-powerbi";
+import { parseTmdl } from "@ceniy/plumb-powerbi";
+import { probeInfoDax } from "@ceniy/plumb-powerbi";
+import { acquireTokenSilent } from "@ceniy/plumb-powerbi";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 
 /**

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { acquireToken } from "@plumb/powerbi";
+import { acquireToken } from "@ceniy/plumb-powerbi";
 
 /**
  * The supplied-token path exists so a POC is not blocked on an app registration.

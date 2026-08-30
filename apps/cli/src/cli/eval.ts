@@ -1,12 +1,12 @@
 import { currentCatalog } from "../catalog.js";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { config, describeLlm, haveLlm, llmSetupHint, resolveDataMode } from "../config.js";
-import type { Catalog } from "@plumb/spec";
-import { DEFAULT_CATALOG_PATH } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
+import { DEFAULT_CATALOG_PATH } from "@ceniy/plumb-spec";
 import { createAdapter } from "../adapters.js";
 import { answerQuestion, type PipelineOutcome } from "../pipeline.js";
 import { isDeterministic } from "../nl2spec/client.js";
-import { compile } from "@plumb/powerbi";
+import { compile } from "@ceniy/plumb-powerbi";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 
 /**
@@ -258,7 +258,7 @@ async function securityGate(catalog: Catalog): Promise<{ ran: boolean; passed: b
   };
 
   const { plan } = compile(spec, catalog);
-  const { FixtureAdapter } = await import("@plumb/spec/fixture");
+  const { FixtureAdapter } = await import("@ceniy/plumb-spec/fixture");
 
   const a = await new FixtureAdapter("a").run(plan);
   const b = await new FixtureAdapter("b").run(plan);

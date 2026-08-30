@@ -1,12 +1,12 @@
 import { currentCatalog } from "../catalog.js";
 import { writeFileSync, readFileSync } from "node:fs";
 import { config, describeLlm, haveLlm, llmSetupHint } from "../config.js";
-import { DEFAULT_CATALOG_PATH } from "@plumb/spec";
+import { DEFAULT_CATALOG_PATH } from "@ceniy/plumb-spec";
 import { createAdapter } from "../adapters.js";
 import { answerQuestion } from "../pipeline.js";
-import { validateSpec, formatErrors } from "@plumb/spec";
-import { compile } from "@plumb/powerbi";
-import { renderReport, renderValidationFailure } from "@plumb/render";
+import { validateSpec, formatErrors } from "@ceniy/plumb-spec";
+import { compile } from "@ceniy/plumb-powerbi";
+import { renderReport, renderValidationFailure } from "@ceniy/plumb-render";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 
 /**

@@ -1,4 +1,4 @@
-# @plumb/spec
+# @ceniy/plumb-spec
 
 The contract: what a semantic model contains, what a report over it looks like,
 and the rules that decide whether a report is allowed to run.

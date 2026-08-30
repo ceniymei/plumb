@@ -1,15 +1,15 @@
-import type { Catalog } from "@plumb/spec";
-import type { Refusal, ReportSpec } from "@plumb/spec";
-import type { DataAdapter, ResultSet } from "@plumb/spec";
+import type { Catalog } from "@ceniy/plumb-spec";
+import type { Refusal, ReportSpec } from "@ceniy/plumb-spec";
+import type { DataAdapter, ResultSet } from "@ceniy/plumb-spec";
 import { generateSpec } from "./nl2spec/generate.js";
-import { validateSpec, type ValidationError } from "@plumb/spec";
-import { compile } from "@plumb/powerbi";
-import { renderRefusal, renderReport, renderValidationFailure } from "@plumb/render";
-import type { ReportDoc } from "@plumb/spec";
+import { validateSpec, type ValidationError } from "@ceniy/plumb-spec";
+import { compile } from "@ceniy/plumb-powerbi";
+import { renderRefusal, renderReport, renderValidationFailure } from "@ceniy/plumb-render";
+import type { ReportDoc } from "@ceniy/plumb-spec";
 import { generateReport } from "./nl2spec/generate-report.js";
-import { validateReport } from "@plumb/spec";
-import { executeReport, type ReportResult } from "@plumb/spec";
-import { renderReportPage } from "@plumb/render";
+import { validateReport } from "@ceniy/plumb-spec";
+import { executeReport, type ReportResult } from "@ceniy/plumb-spec";
+import { renderReportPage } from "@ceniy/plumb-render";
 
 /**
  * question -> spec -> validation -> DAX -> data -> HTML.

@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ReportDoc, SavedSpec } from "@plumb/spec";
+import type { ReportDoc, SavedSpec } from "@ceniy/plumb-spec";
 
 /**
  * Saved reports, on disk.
  *
  * Deliberately the dullest possible store: a directory of JSON files. What a
  * report *is* — a spec plus the stable ids it was bound against — is settled in
- * `@plumb/spec`, so where it is kept is an uninteresting decision that can be
+ * `@ceniy/plumb-spec`, so where it is kept is an uninteresting decision that can be
  * changed later without touching anything that matters.
  */
 

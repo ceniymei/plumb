@@ -4,7 +4,7 @@ import { renderReportPage } from "@ceniy/plumb-render";
 import type { ModelFreshness } from "@ceniy/plumb-powerbi";
 import { bindSpec } from "@ceniy/plumb-spec";
 import { loadReport, listReports, reportExists, saveReport, slugify } from "./store.js";
-import { page } from "./pages.js";
+import { nav, NAV_CSS, page } from "./pages.js";
 import { chatPage, CHAT_STYLES } from "./chat-page.js";
 import { getConversation, send, startConversation } from "./conversation.js";
 
@@ -79,8 +79,7 @@ function indexPage(): string {
     return page(
       "No saved reports",
       `<h1>No saved reports</h1>
-       <p class="question">Save one first:</p>
-       <pre>npm run report -- "how is each category performing" --save categories</pre>`,
+       <p class="question">Nothing kept yet. <a href="/">Ask for a report</a>, then name it and save it.</p>`,
     );
   }
 
@@ -100,7 +99,7 @@ function indexPage(): string {
        <thead><tr><th>Report</th><th>Saved</th><th>Binding</th></tr></thead>
        <tbody>${rows}</tbody>
      </table></div>
-     <p class="question">Each one is re-queried when you open it. <a href="/">Ask for a new one.</a></p>`,
+     <p class="question">Each one is re-queried when you open it.</p>`,
   );
 }
 
@@ -282,7 +281,8 @@ async function renderSaved(id: string, url: URL, deps: Deps): Promise<Reply> {
 
   // A rename the model made is followed, and said out loud rather than hidden.
   const notes = [...bound.renames, ...bound.weak].length > 0 ? noticeFor(describeRebind(bound)) : "";
-  return html(200, notes ? body.replace("<main>", `<main>${notes}`) : body);
+  const header = `${nav("report")}${notes}`;
+  return html(200, body.replace("<main>", `<main>${header}`).replace("</style>", `${NAV_CSS}</style>`));
 }
 
 function noticeFor(lines: string[]): string {

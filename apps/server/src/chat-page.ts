@@ -1,5 +1,6 @@
 import { REPORT_CSS, escapeHtml, page as shell } from "@ceniy/plumb-render";
 import type { Conversation, Turn } from "./conversation.js";
+import { nav, NAV_CSS } from "./pages.js";
 
 /**
  * The conversation, wrapped around a report.
@@ -14,7 +15,7 @@ import type { Conversation, Turn } from "./conversation.js";
  * submits and the page still reloads with the answer.
  */
 
-const CHAT_CSS = `${REPORT_CSS}
+const CHAT_CSS = `${REPORT_CSS}${NAV_CSS}
   .chat { max-width: 1120px; margin: 0 auto 24px; }
   .ask { display: flex; gap: 8px; margin: 0 0 16px; }
   .ask input[type=text] {
@@ -172,11 +173,11 @@ export function chatPanel(conversation: Conversation): string {
 export function chatPage(conversation: Conversation, reportHtml: string | null): string {
   if (reportHtml) {
     // Splice the panel into the rendered report, so both scroll as one page.
-    return reportHtml.replace("<main>", `<main>${chatPanel(conversation)}`);
+    return reportHtml.replace("<main>", `<main>${nav("ask")}${chatPanel(conversation)}`);
   }
   return shell(
     "Ask for a report",
-    `<div style="max-width:1120px;margin:0 auto">
+    `${nav("ask")}<div style="max-width:1120px;margin:0 auto">
        <span class="badge">User-built · not an approved report</span>
        <h1>Ask for a report</h1>
      </div>${chatPanel(conversation)}`,

@@ -176,9 +176,12 @@ A rendered file is a snapshot. `apps/server` serves a saved report by
 numbers.
 
 ```bash
-npm run report -- "how is each category performing" --save categories
 npm run serve
 ```
+
+`/` asks for a report, `/saved` lists what has been kept, and every page links
+to both. A saved report lives at `/report/<name>` and is re-queried each time it
+is opened; `/report/<name>.json` is the specification behind it.
 
 Saving takes a name, not an identifier — "2016 product performance" becomes
 `2016-product-performance`, because inventing a slug is the program's job.

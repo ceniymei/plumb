@@ -48,6 +48,7 @@ export async function handle(url: URL, deps: Deps, body?: URLSearchParams): Prom
   if (path === "/") return html(200, chatPage(startConversation(), null));
   if (path === "/saved") return html(200, indexPage());
   if (path === "/chat" && body) return chat(body, deps);
+  if (path === "/reopen" && body) return reopen(body, deps);
   if (path === "/save" && body) return saveFromChat(body, deps);
 
   const chatMatch = /^\/chat\/([0-9a-f-]{36})$/.exec(path);
@@ -134,6 +135,46 @@ function lostConversation(message: string | null): string {
   );
 }
 
+/**
+ * Opens a saved report as a conversation, so it can be changed.
+ *
+ * Saving was a one-way door: the report could be viewed forever and never
+ * edited again, and "change it" meant describing the whole thing from scratch.
+ * The spec is rebound first, exactly as viewing does — a report saved in March
+ * is not a report about the model in September, whichever way you open it.
+ */
+async function reopen(body: URLSearchParams, deps: Deps): Promise<Reply> {
+  const id = (body.get("id") ?? "").trim();
+  const saved = loadReport(id);
+  if (!saved) return html(404, page("Not found", `<h1>Not found</h1><p class="question">No report saved as “${escape(id)}”.</p>`));
+
+  if (saved.modelId !== deps.catalog.modelId) {
+    return html(409, wrongModel(saved.spec.title, saved.modelId, deps.catalog.modelId));
+  }
+
+  const bound = rebind(saved, deps.catalog);
+  if (bound.broken.length > 0) {
+    return html(409, brokenReport(saved.spec.title, describeRebind(bound), saved.spec));
+  }
+
+  const validation = validateReport(bound.spec, deps.catalog);
+  if (!validation.ok) {
+    return html(409, page("Report no longer valid",
+      `<h1>${escape(saved.spec.title)}</h1>
+       <div class="note stop"><p><strong>This report no longer passes validation, so it cannot be edited either.</strong></p>
+       <pre>${escape(formatErrors(validation.errors))}</pre></div>`));
+  }
+
+  const notes = describeRebind(bound);
+  const conversation = startConversation({
+    spec: validation.report,
+    originId: id,
+    note: notes.length ? `The model has changed since it was saved:\n${notes.join("\n")}` : null,
+  });
+
+  return redirect(`/chat/${conversation.id}`);
+}
+
 async function saveFromChat(body: URLSearchParams, deps: Deps): Promise<Reply> {
   const conversation = getConversation(body.get("conversation") ?? "");
   if (!conversation?.spec) return html(410, lostConversation(null));
@@ -158,8 +199,10 @@ async function saveFromChat(body: URLSearchParams, deps: Deps): Promise<Reply> {
   }
 
   // Overwriting someone's saved report because a name collided is data loss, so
-  // it takes a second, deliberate click.
-  if (reportExists(id) && body.get("overwrite") !== "1") {
+  // it takes a second, deliberate click — unless this conversation was opened
+  // from that very report, in which case replacing it is the whole point.
+  const updatingItsOwn = conversation.originId === id;
+  if (reportExists(id) && !updatingItsOwn && body.get("overwrite") !== "1") {
     return html(
       409,
       page(
@@ -223,23 +266,16 @@ async function renderSaved(id: string, url: URL, deps: Deps): Promise<Reply> {
     return html(404, page("Not found", `<h1>Not found</h1><p class="question">No report saved as “${escape(id)}”.</p>`));
   }
 
+  // 0. The stable ids belong to one model. Opened against another, every
+  //    reference would report itself lost, which names the symptom not the cause.
+  if (saved.modelId !== deps.catalog.modelId) {
+    return html(409, wrongModel(saved.spec.title, saved.modelId, deps.catalog.modelId));
+  }
+
   // 1. Rebind against the model as it is now.
   const bound = rebind(saved, deps.catalog);
   if (bound.broken.length > 0) {
-    return html(
-      409,
-      page(
-        "Report no longer valid",
-        `<h1>${escape(saved.spec.title)}</h1>
-         <div class="note stop">
-           <p><strong>This report refers to things the semantic model no longer has.</strong></p>
-           <ul class="errors">${describeRebind(bound).map((l) => `<li>${escape(l)}</li>`).join("")}</ul>
-           <p>It has not been run. Showing numbers from a report whose definitions have moved
-           would be worse than showing none.</p>
-         </div>
-         <details open><summary>Saved specification</summary><pre>${escape(JSON.stringify(saved.spec, null, 2))}</pre></details>`,
-      ),
-    );
+    return html(409, brokenReport(saved.spec.title, describeRebind(bound), saved.spec));
   }
 
   // 2. Validate. A model can change in ways that break a spec without deleting
@@ -281,8 +317,51 @@ async function renderSaved(id: string, url: URL, deps: Deps): Promise<Reply> {
 
   // A rename the model made is followed, and said out loud rather than hidden.
   const notes = [...bound.renames, ...bound.weak].length > 0 ? noticeFor(describeRebind(bound)) : "";
-  const header = `${nav("report")}${notes}`;
+  const header = `${nav("report")}
+    <form class="reopen" method="post" action="/reopen">
+      <input type="hidden" name="id" value="${escape(id)}">
+      <button type="submit">Continue editing</button>
+      <span>opens this report in a conversation, where you can change it</span>
+    </form>${notes}`;
   return html(200, body.replace("<main>", `<main>${header}`).replace("</style>", `${NAV_CSS}</style>`));
+}
+
+/**
+ * A report saved against one model, opened against another.
+ *
+ * The stable ids belong to the model that issued them, so rebinding against a
+ * different one reports every reference as lost — a wall of "identity gone"
+ * that describes the symptom and hides the cause. The saved modelId says the
+ * cause outright, so check it first.
+ */
+function wrongModel(title: string, savedFor: string, now: string): string {
+  return page(
+    "A different semantic model",
+    `<h1>${escape(title)}</h1>
+     <div class="note stop">
+       <p><strong>This report was saved against a different semantic model.</strong></p>
+       <p>Saved for <code class="rule">${escape(savedFor)}</code>, and this server is serving
+       <code class="rule">${escape(now)}</code>.</p>
+       <p>It has not been run. Names that happen to match across two models are not the same
+       measures, and treating them as such is how a report quietly starts meaning something else.</p>
+     </div>
+     <p class="question">Start the server against the model it was saved for, or
+     <a href="/">build it again</a> here.</p>`,
+  );
+}
+
+function brokenReport(title: string, lines: string[], spec: unknown): string {
+  return page(
+    "Report no longer valid",
+    `<h1>${escape(title)}</h1>
+     <div class="note stop">
+       <p><strong>This report refers to things the semantic model no longer has.</strong></p>
+       <ul class="errors">${lines.map((l) => `<li>${escape(l)}</li>`).join("")}</ul>
+       <p>It has not been run. Showing numbers from a report whose definitions have moved
+       would be worse than showing none.</p>
+     </div>
+     <details open><summary>Saved specification</summary><pre>${escape(JSON.stringify(spec, null, 2))}</pre></details>`,
+  );
 }
 
 function noticeFor(lines: string[]): string {

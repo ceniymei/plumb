@@ -30,12 +30,28 @@ export interface Conversation {
   turns: Turn[];
   spec: ReportDoc | null;
   startedAt: string;
+  /**
+   * The saved report this began from, when it did.
+   *
+   * Saving back to it is an update rather than a collision, which is the
+   * difference between "you asked to edit this" and "you happened to pick a
+   * name someone else used".
+   */
+  originId?: string;
 }
 
 const conversations = new Map<string, Conversation>();
 
-export function startConversation(): Conversation {
-  const c: Conversation = { id: randomUUID(), turns: [], spec: null, startedAt: new Date().toISOString() };
+export function startConversation(seed?: { spec: ReportDoc; originId: string; note: string | null }): Conversation {
+  const c: Conversation = {
+    id: randomUUID(),
+    turns: seed
+      ? [{ message: `Opened “${seed.originId}”`, outcome: "created", changes: [], note: seed.note, elapsedMs: 0 }]
+      : [],
+    spec: seed?.spec ?? null,
+    startedAt: new Date().toISOString(),
+    ...(seed ? { originId: seed.originId } : {}),
+  };
   conversations.set(c.id, c);
   return c;
 }

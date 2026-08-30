@@ -183,6 +183,17 @@ npm run serve
 to both. A saved report lives at `/report/<name>` and is re-queried each time it
 is opened; `/report/<name>.json` is the specification behind it.
 
+A saved report opens for editing: **Continue editing** puts it back in a
+conversation, rebound against the model as it now is, and saving back to the same
+name is an update rather than a collision. Saving was otherwise a one-way door —
+the report could be read forever and never changed except by describing the whole
+thing again.
+
+Opening a report saved against a *different* semantic model is refused outright.
+Its stable ids belong to the model that issued them, so rebinding elsewhere
+reports every reference as lost, which names the symptom and hides the cause.
+Names that happen to match across two models are not the same measures.
+
 Saving takes a name, not an identifier — "2016 product performance" becomes
 `2016-product-performance`, because inventing a slug is the program's job.
 Saving over an existing report takes a second, deliberate click; there is no

@@ -127,11 +127,16 @@ function askForm(conversation: Conversation): string {
     ? "change it — “by month instead”, “add margin”, “only Europe”"
     : "ask for a report — “how is each category performing?”";
 
+  // Reopened from a saved report: offer its name back, so keeping the change is
+  // one click and saving elsewhere is still one edit away.
+  const saveValue = conversation.originId ? ` value="${escapeHtml(conversation.originId)}"` : "";
+  const saveLabel = conversation.originId ? `Save to “${escapeHtml(conversation.originId)}”` : "Save";
+
   const save = conversation.spec
     ? `<form class="ask" method="post" action="/save" style="margin-top:-8px">
          <input type="hidden" name="conversation" value="${escapeHtml(conversation.id)}">
-         <input type="text" name="id" placeholder="save it as… “2016 product performance”">
-         <button class="secondary" type="submit">Save</button>
+         <input type="text" name="id"${saveValue} placeholder="save it as… “2016 product performance”">
+         <button class="secondary" type="submit">${saveLabel}</button>
        </form>`
     : "";
 

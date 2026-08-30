@@ -22,6 +22,16 @@ export function nav(here: "ask" | "saved" | "report"): string {
 }
 
 export const NAV_CSS = `
+  .reopen {
+    max-width: 1120px; margin: 0 auto 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .reopen button {
+    font: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 14px; cursor: pointer;
+    border: 1px solid #2f5d8a; border-radius: 6px; background: #fff; color: #2f5d8a;
+  }
+  .reopen button:hover { background: #eef3f8; }
+  .reopen span { font-size: 12.5px; color: var(--faint); }
+
   .nav {
     max-width: 1120px; margin: 0 auto 18px; padding-bottom: 10px;
     border-bottom: 1px solid var(--line); display: flex; gap: 18px; font-size: 13.5px;

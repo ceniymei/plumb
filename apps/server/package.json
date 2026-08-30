@@ -1,0 +1,17 @@
+{
+  "name": "@plumb/server",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./store": "./src/store.ts",
+    "./handler": "./src/handler.ts"
+  },
+  "dependencies": {
+    "@plumb/spec": "*",
+    "@plumb/render": "*",
+    "@plumb/powerbi": "*",
+    "dotenv": "^16.4.7"
+  }
+}

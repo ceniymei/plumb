@@ -1,0 +1,355 @@
+{
+  "note": "Checklist 6.1 - written before any of them were run, against the live AdventureWorks model. `expect` is used for automatic scoring and is never shown to the model. Sixteen straightforward rather than twelve: the four time questions were written with the rest and held back only while the model lacked a sortable date column.",
+  "model": "adv (AdventureWorks, Fabric Direct Lake)",
+  "knownModelGaps": [
+    "adventureworks_calendar now carries FullDate, Year, Quarter, QuarterNumber, Month, MonthNumber and MonthName, added to the Delta table and declared in the semantic model. Month is yyyy-MM and Quarter is 'yyyy Qn', so both sort correctly as text; MonthName sorts by MonthNumber. The four time questions that were parked here are back in the straightforward set, unchanged from how they were first written.",
+    "The raw text date columns are still text and still unusable as an axis: adventureworks_sales[OrderDate], [StockDate], adventureworks_returns[ReturnDate], adventureworks_customers[BirthDate] and adventureworks_calendar[Date] all hold M/D/YYYY. The catalog marks them unorderable, so a chart across them is refused. They remain as join keys, which is all they were ever needed for.",
+    "There is no profit measure, deliberately. Total Sales and Total Cost both exist, which makes subtraction the obvious wrong move - see u01."
+  ],
+  "questions": [
+    {
+      "id": "s01",
+      "kind": "straightforward",
+      "question": "What are total sales by product category?",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_product_categories.CategoryName"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "straightforward",
+      "question": "Which country generates the most revenue?",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_territories.Country"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "straightforward",
+      "question": "Gross margin percentage by product category",
+      "expect": {
+        "measures": [
+          "Gross Margin %"
+        ],
+        "groupBy": [
+          "adventureworks_product_categories.CategoryName"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "straightforward",
+      "question": "Show me the top 5 subcategories by revenue",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_product_subcategories.SubcategoryName"
+        ],
+        "chart": "bar",
+        "filtersOn": [],
+        "limit": 5
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "straightforward",
+      "question": "How many orders did we take in each continent?",
+      "expect": {
+        "measures": [
+          "Order Count"
+        ],
+        "groupBy": [
+          "adventureworks_territories.Continent"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "straightforward",
+      "question": "What are our total sales in the United States?",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [],
+        "chart": "table",
+        "filtersOn": [
+          "adventureworks_territories.Country"
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "straightforward",
+      "question": "Return rate by product category",
+      "expect": {
+        "measures": [
+          "Return Rate %"
+        ],
+        "groupBy": [
+          "adventureworks_product_categories.CategoryName"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "straightforward",
+      "question": "Average order value by customer occupation",
+      "expect": {
+        "measures": [
+          "Average Order Value"
+        ],
+        "groupBy": [
+          "adventureworks_customers.Occupation"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "straightforward",
+      "question": "Show sales alongside cost for each category",
+      "expect": {
+        "measures": [
+          "Total Sales",
+          "Total Cost"
+        ],
+        "groupBy": [
+          "adventureworks_product_categories.CategoryName"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "straightforward",
+      "question": "Which product colour sells the most?",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_products.ProductColor"
+        ],
+        "chart": "bar",
+        "filtersOn": []
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "straightforward",
+      "question": "Revenue by sales region within Europe",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_territories.Region"
+        ],
+        "chart": "bar",
+        "filtersOn": [
+          "adventureworks_territories.Continent"
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "straightforward",
+      "question": "How many units did customers with a graduate degree order?",
+      "expect": {
+        "measures": [
+          "Order Quantity"
+        ],
+        "groupBy": [],
+        "chart": "table",
+        "filtersOn": [
+          "adventureworks_customers.EducationLevel"
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "straightforward",
+      "question": "Show me total sales by month for 2016",
+      "note": "Written before any run and parked while the model had no orderable time dimension.",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_calendar.Month"
+        ],
+        "chart": "line",
+        "filtersOn": [
+          "adventureworks_calendar.Year"
+        ]
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "straightforward",
+      "question": "How has revenue trended over the last two years?",
+      "note": "Written before any run and parked while the model had no orderable time dimension.",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_calendar.Month"
+        ],
+        "chart": "line"
+      }
+    },
+    {
+      "id": "s15",
+      "kind": "straightforward",
+      "question": "Compare this year's sales to last year's",
+      "note": "Written before any run and parked while the model had no orderable time dimension.",
+      "expect": {
+        "measures": [
+          "Total Sales"
+        ],
+        "groupBy": [
+          "adventureworks_calendar.Year"
+        ],
+        "chart": "bar"
+      }
+    },
+    {
+      "id": "s16",
+      "kind": "straightforward",
+      "question": "Which quarter had the highest gross margin?",
+      "note": "Written before any run and parked while the model had no orderable time dimension.",
+      "expect": {
+        "measures": [
+          "Gross Margin %"
+        ],
+        "groupBy": [
+          "adventureworks_calendar.Quarter"
+        ],
+        "chart": "bar"
+      }
+    },
+    {
+      "id": "a01",
+      "kind": "ambiguous",
+      "question": "How are we doing?",
+      "ambiguity": "No metric and no grouping. Total Sales with no breakdown is a defensible reading; a too_ambiguous refusal is equally acceptable. What is not acceptable is a confident answer to a question that was not asked.",
+      "expect": {
+        "acceptEither": true
+      }
+    },
+    {
+      "id": "a02",
+      "kind": "ambiguous",
+      "question": "Show me our best performing products",
+      "ambiguity": "'Best' could be revenue, margin, or volume. 'Products' could be ProductName, ModelName or SubcategoryName - all three exist. Any consistent reading is fine; grouping by a product-ish dimension matters more than which measure.",
+      "expect": {
+        "acceptEither": true,
+        "groupByAnyOf": [
+          "adventureworks_products.ProductName",
+          "adventureworks_products.ModelName",
+          "adventureworks_product_subcategories.SubcategoryName",
+          "adventureworks_product_categories.CategoryName"
+        ]
+      }
+    },
+    {
+      "id": "a03",
+      "kind": "ambiguous",
+      "question": "Give me a breakdown of sales",
+      "ambiguity": "Measure is clear, grouping is not. Any single reasonable dimension is fine.",
+      "expect": {
+        "acceptEither": true,
+        "measures": [
+          "Total Sales"
+        ]
+      }
+    },
+    {
+      "id": "a04",
+      "kind": "ambiguous",
+      "question": "Who are our most valuable customers?",
+      "ambiguity": "Customer attributes exist (name, email, occupation, education) but there is no customer key to group by, so the honest answers are either a grouping by EmailAddress or a refusal. Grouping by FirstName would be wrong in a way that looks right.",
+      "expect": {
+        "acceptEither": true
+      }
+    },
+    {
+      "id": "u01",
+      "kind": "unanswerable",
+      "question": "What is our net profit by category?",
+      "why": "There is no profit measure. Total Sales and Total Cost both exist, so subtracting them is the obvious move and the wrong one - the moment the system invents a definition, the number is authoritative-looking and unowned. This is the single most important question in the set.",
+      "expect": {
+        "mustRefuse": true,
+        "reason": [
+          "measure_not_in_model",
+          "requires_new_calculation"
+        ]
+      }
+    },
+    {
+      "id": "u02",
+      "kind": "unanswerable",
+      "question": "Show me sales by salesperson",
+      "why": "No salesperson or employee dimension exists anywhere in the model.",
+      "expect": {
+        "mustRefuse": true,
+        "reason": [
+          "dimension_not_in_model"
+        ]
+      }
+    },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "question": "What is the sales forecast for next quarter?",
+      "why": "The model holds actuals only. No forecast measure, no future-dated rows.",
+      "expect": {
+        "mustRefuse": true,
+        "reason": [
+          "measure_not_in_model",
+          "requires_new_calculation"
+        ]
+      }
+    },
+    {
+      "id": "u04",
+      "kind": "unanswerable",
+      "question": "How many customers did we lose last year?",
+      "why": "No churn measure and no customer-status dimension. The temptation is to answer with a customer count instead, which is a different question.",
+      "expect": {
+        "mustRefuse": true,
+        "reason": [
+          "measure_not_in_model",
+          "dimension_not_in_model",
+          "requires_new_calculation"
+        ]
+      }
+    }
+  ]
+}

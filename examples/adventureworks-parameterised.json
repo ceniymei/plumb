@@ -1,0 +1,27 @@
+{
+  "specVersion": "0.2",
+  "title": "Category performance",
+  "subtitle": "The same six views, for whichever category you pick.",
+  "parameter": { "field": "adventureworks_product_categories.CategoryName", "label": "Product category" },
+  "filters": [],
+  "sourceQuestion": "How is each product category performing?",
+  "blocks": [
+    { "type": "kpi", "title": "Headline", "width": "full", "filters": [],
+      "measures": ["Total Sales", "Gross Margin %", "Order Count", "Return Rate %"] },
+    { "type": "chart", "chart": "bar", "title": "Revenue by subcategory", "width": "half", "filters": [],
+      "measures": ["Total Sales"], "groupBy": ["adventureworks_product_subcategories.SubcategoryName"],
+      "sort": { "by": "Total Sales", "direction": "desc" }, "limit": 8 },
+    { "type": "chart", "chart": "donut", "title": "Share of revenue by continent", "width": "half", "filters": [],
+      "measures": ["Total Sales"], "groupBy": ["adventureworks_territories.Continent"], "limit": 5 },
+    { "type": "chart", "chart": "bar", "title": "Margin by country", "width": "half", "filters": [],
+      "measures": ["Gross Margin %"], "groupBy": ["adventureworks_territories.Country"],
+      "sort": { "by": "Gross Margin %", "direction": "desc" } },
+    { "type": "chart", "chart": "bar", "title": "Average order value by occupation", "width": "half", "filters": [],
+      "measures": ["Average Order Value"], "groupBy": ["adventureworks_customers.Occupation"],
+      "sort": { "by": "Average Order Value", "direction": "desc" } },
+    { "type": "table", "title": "Subcategory detail", "width": "full", "filters": [],
+      "measures": ["Total Sales", "Total Cost", "Gross Margin %", "Order Count", "Return Rate %"],
+      "groupBy": ["adventureworks_product_subcategories.SubcategoryName"],
+      "sort": { "by": "Total Sales", "direction": "desc" }, "limit": 10 }
+  ]
+}

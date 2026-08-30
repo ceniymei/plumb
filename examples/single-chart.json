@@ -1,0 +1,8 @@
+{
+  "specVersion": "0.1",
+  "chart": "line",
+  "measures": ["Total Sales"],
+  "groupBy": ["Date.Month"],
+  "filters": [{ "field": "Date.Year", "op": "eq", "value": 2025 }],
+  "sourceQuestion": "Show me total sales by month for 2025"
+}

@@ -1,0 +1,165 @@
+import type { Catalog, DataAdapter } from "@plumb/spec";
+import { describeRebind, executeReport, rebind, validateReport, formatErrors } from "@plumb/spec";
+import { renderReportPage } from "@plumb/render";
+import type { ModelFreshness } from "@plumb/powerbi";
+import { loadReport, listReports } from "./store.js";
+import { page } from "./pages.js";
+
+/**
+ * Turning a saved report into a response.
+ *
+ * The order is the same four steps as everywhere else, with one added at the
+ * front: rebind the saved spec against the model as it is *now*, before
+ * validating it. A report saved in March is not a report about the model in
+ * September, and pretending otherwise is how a page keeps rendering after the
+ * thing it describes has moved.
+ *
+ * Nothing is cached. Row-level security makes every result specific to the
+ * viewer, so a shared cache would be a data leak, and a per-viewer one buys
+ * little at this size. When that changes, the key has to include the identity.
+ */
+
+export interface Deps {
+  catalog: Catalog;
+  adapter: DataAdapter;
+  freshness: () => Promise<ModelFreshness>;
+}
+
+export interface Reply {
+  status: number;
+  contentType: string;
+  body: string;
+}
+
+const html = (status: number, body: string): Reply => ({ status, contentType: "text/html; charset=utf-8", body });
+const json = (status: number, value: unknown): Reply => ({
+  status,
+  contentType: "application/json; charset=utf-8",
+  body: JSON.stringify(value, null, 2),
+});
+
+export async function handle(url: URL, deps: Deps): Promise<Reply> {
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+
+  if (path === "/") return html(200, indexPage());
+
+  const jsonMatch = /^\/report\/([^/]+)\.json$/.exec(path);
+  if (jsonMatch) {
+    const saved = loadReport(decodeURIComponent(jsonMatch[1]!));
+    return saved ? json(200, saved) : json(404, { error: "No such report" });
+  }
+
+  const reportMatch = /^\/report\/([^/]+)$/.exec(path);
+  if (reportMatch) return renderSaved(decodeURIComponent(reportMatch[1]!), url, deps);
+
+  return html(404, page("Not found", `<h1>Not found</h1><p class="question">Nothing is served at ${escape(path)}.</p>`));
+}
+
+function escape(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function indexPage(): string {
+  const reports = listReports();
+  if (reports.length === 0) {
+    return page(
+      "No saved reports",
+      `<h1>No saved reports</h1>
+       <p class="question">Save one first:</p>
+       <pre>npm run report -- "how is each category performing" --save categories</pre>`,
+    );
+  }
+
+  const rows = reports
+    .map(
+      (r) =>
+        `<tr><td><a href="/report/${encodeURIComponent(r.id)}">${escape(r.title)}</a></td>
+         <td>${escape(r.savedAt)}</td>
+         <td>${r.fullyBound ? "" : "<strong>name-matched only</strong>"}</td></tr>`,
+    )
+    .join("");
+
+  return page(
+    "Saved reports",
+    `<h1>Saved reports</h1>
+     <div class="table-wrap"><table>
+       <thead><tr><th>Report</th><th>Saved</th><th>Binding</th></tr></thead>
+       <tbody>${rows}</tbody>
+     </table></div>
+     <p class="question">Each one is re-queried when you open it.</p>`,
+  );
+}
+
+async function renderSaved(id: string, url: URL, deps: Deps): Promise<Reply> {
+  const saved = loadReport(id);
+  if (!saved) {
+    return html(404, page("Not found", `<h1>Not found</h1><p class="question">No report saved as “${escape(id)}”.</p>`));
+  }
+
+  // 1. Rebind against the model as it is now.
+  const bound = rebind(saved, deps.catalog);
+  if (bound.broken.length > 0) {
+    return html(
+      409,
+      page(
+        "Report no longer valid",
+        `<h1>${escape(saved.spec.title)}</h1>
+         <div class="note stop">
+           <p><strong>This report refers to things the semantic model no longer has.</strong></p>
+           <ul class="errors">${describeRebind(bound).map((l) => `<li>${escape(l)}</li>`).join("")}</ul>
+           <p>It has not been run. Showing numbers from a report whose definitions have moved
+           would be worse than showing none.</p>
+         </div>
+         <details open><summary>Saved specification</summary><pre>${escape(JSON.stringify(saved.spec, null, 2))}</pre></details>`,
+      ),
+    );
+  }
+
+  // 2. Validate. A model can change in ways that break a spec without deleting
+  //    anything — a column losing its order, say.
+  const validation = validateReport(bound.spec, deps.catalog);
+  if (!validation.ok) {
+    return html(
+      409,
+      page(
+        "Report no longer valid",
+        `<h1>${escape(saved.spec.title)}</h1>
+         <div class="note stop">
+           <p><strong>This report no longer passes validation against the model.</strong></p>
+           <pre>${escape(formatErrors(validation.errors))}</pre>
+         </div>`,
+      ),
+    );
+  }
+
+  // 3 and 4. Query and render, now.
+  const parameterValue = url.searchParams.get("value") ?? undefined;
+  const results = await executeReport({
+    report: validation.report,
+    catalog: deps.catalog,
+    adapter: deps.adapter,
+    parameterValue,
+  });
+
+  const body = await renderReportPage({
+    report: validation.report,
+    catalog: deps.catalog,
+    results,
+    options: {
+      link: (value) => `/report/${encodeURIComponent(id)}?value=${encodeURIComponent(value)}`,
+      selected: results.variants[0]?.value ?? parameterValue,
+      dataAsOf: await deps.freshness(),
+    },
+  });
+
+  // A rename the model made is followed, and said out loud rather than hidden.
+  const notes = [...bound.renames, ...bound.weak].length > 0 ? noticeFor(describeRebind(bound)) : "";
+  return html(200, notes ? body.replace("<main>", `<main>${notes}`) : body);
+}
+
+function noticeFor(lines: string[]): string {
+  return `<div class="note warn" style="max-width:1120px;margin:0 auto 18px">
+    <p><strong>The model has changed since this report was saved.</strong></p>
+    <ul class="errors">${lines.map((l) => `<li>${escape(l)}</li>`).join("")}</ul>
+  </div>`;
+}

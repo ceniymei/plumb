@@ -1,0 +1,17 @@
+{
+  "name": "@plumb/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@plumb/spec": "*",
+    "@plumb/render": "*",
+    "@plumb/powerbi": "*",
+    "dotenv": "^16.4.7",
+    "openai": "^4.77.0",
+    "@plumb/server": "*"
+  }
+}

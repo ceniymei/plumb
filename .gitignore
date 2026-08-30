@@ -1,0 +1,12 @@
+node_modules/
+.env
+.token-cache.json
+out/
+*.log
+model/
+
+# macOS
+.DS_Store
+
+# Local editor/agent configuration, not part of the library
+.claude/

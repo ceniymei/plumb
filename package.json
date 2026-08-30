@@ -1,0 +1,31 @@
+{
+  "name": "plumb",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A validated report specification over an existing semantic model, and a render engine for it",
+  "scripts": {
+    "verify:access": "tsx apps/cli/src/cli/verify-access.ts",
+    "models": "tsx apps/cli/src/cli/list-models.ts",
+    "query": "tsx apps/cli/src/cli/query.ts",
+    "model": "tsx apps/cli/src/cli/model.ts",
+    "catalog": "tsx apps/cli/src/cli/fetch-catalog.ts",
+    "ask": "tsx apps/cli/src/cli/ask.ts",
+    "report": "tsx apps/cli/src/cli/report.ts",
+    "serve": "tsx apps/server/src/index.ts",
+    "eval": "tsx apps/cli/src/cli/eval.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ]
+}

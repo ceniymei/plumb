@@ -1,0 +1,10 @@
+{
+  "specVersion": "0.1",
+  "chart": "bar",
+  "measures": ["Total Sales"],
+  "groupBy": ["adventureworks_product_subcategories.SubcategoryName"],
+  "filters": [],
+  "sort": { "by": "Total Sales", "direction": "desc" },
+  "limit": 10,
+  "sourceQuestion": "Which product subcategories generate the most revenue?"
+}

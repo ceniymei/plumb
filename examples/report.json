@@ -1,0 +1,27 @@
+{
+  "specVersion": "0.2",
+  "title": "Regional performance",
+  "subtitle": "Headline numbers, then where the revenue and the margin actually come from.",
+  "parameter": { "field": "Region.Region", "label": "Region" },
+  "filters": [],
+  "sourceQuestion": "How is each region performing?",
+  "blocks": [
+    { "type": "kpi", "title": "Headline", "width": "full", "filters": [],
+      "measures": ["Total Sales", "Gross Margin %", "Order Count", "Average Order Value"] },
+    { "type": "chart", "chart": "line", "title": "Total Sales by month", "width": "half", "filters": [],
+      "measures": ["Total Sales"], "groupBy": ["Date.Month"],
+      "sort": { "by": "Date.Month", "direction": "asc" } },
+    { "type": "chart", "chart": "donut", "title": "Share of Total Sales by category", "width": "half", "filters": [],
+      "measures": ["Total Sales"], "groupBy": ["Product.Category"], "limit": 6 },
+    { "type": "chart", "chart": "bar", "title": "Gross Margin % by category", "width": "half", "filters": [],
+      "measures": ["Gross Margin %"], "groupBy": ["Product.Category"],
+      "sort": { "by": "Gross Margin %", "direction": "desc" } },
+    { "type": "chart", "chart": "bar", "title": "Total Sales by channel", "width": "half", "filters": [],
+      "measures": ["Total Sales"], "groupBy": ["Channel.Channel"],
+      "sort": { "by": "Total Sales", "direction": "desc" } },
+    { "type": "table", "title": "Category detail", "width": "full", "filters": [],
+      "measures": ["Total Sales", "Total Cost", "Gross Margin %", "Order Count"],
+      "groupBy": ["Product.Category"],
+      "sort": { "by": "Total Sales", "direction": "desc" } }
+  ]
+}

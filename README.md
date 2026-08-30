@@ -230,8 +230,15 @@ guess; the reader sees precisely what was guessed and says the one sentence that
 corrects it. A turn that fails validation leaves the previous report standing — a
 rejected edit is not a reason to lose the report.
 
-No JavaScript: a form post and a full reload, so a message cannot arrive as
-anything but text.
+A form post and a full reload, so a message cannot arrive as anything but text.
+One hand-written script rides along and does exactly one thing: say that a turn
+is in progress, because ten seconds of a bare browser spinner is not something to
+ship on principle. It is progressive — with scripting off, every form still
+submits and the page still reloads with the answer. Served report pages carry no
+script at all.
+
+The invariant was never "no JavaScript". It is that nothing generated becomes
+markup or code, and a spec has no field that could carry either.
 
 ---
 

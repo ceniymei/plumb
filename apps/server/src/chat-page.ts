@@ -4,10 +4,14 @@ import type { Conversation, Turn } from "./conversation.js";
 /**
  * The conversation, wrapped around a report.
  *
- * A plain form and a full page reload: no JavaScript, so a message cannot arrive
- * as anything but text and the page keeps the property every other page here
- * has. It costs a reload per turn, which at roughly a second is a price worth
- * paying to keep the surface this small.
+ * A plain form and a full page reload. A message cannot arrive as anything but
+ * text, and nothing generated ever becomes markup or code — the invariant that
+ * actually matters, and the one every page here keeps.
+ *
+ * One hand-written script rides along, and it does exactly one thing: say that a
+ * turn is in progress. Ten seconds of a bare browser spinner is not something to
+ * ship on principle. It is progressive — with scripting off every form still
+ * submits and the page still reloads with the answer.
  */
 
 const CHAT_CSS = `${REPORT_CSS}
@@ -40,6 +44,17 @@ const CHAT_CSS = `${REPORT_CSS}
     font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer;
     border: 1px solid #cfdded; border-radius: 14px; background: #eef3f8; color: #2f5d8a;
   }
+  .working {
+    display: none; align-items: center; gap: 9px; margin: -8px 0 16px;
+    font-size: 13.5px; color: #5b7fa3;
+  }
+  .working.on { display: flex; }
+  .working .dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #2f5d8a;
+    animation: pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+  form[data-slow] button[disabled], form[data-slow] input[disabled] { opacity: .55; cursor: default; }
 `;
 
 function turnView(turn: Turn): string {
@@ -69,6 +84,39 @@ function turnView(turn: Turn): string {
   </div>`;
 }
 
+/**
+ * The one script on this page.
+ *
+ * A turn takes several seconds — almost all of it the language model, not the
+ * query — and a form post that long shows the reader nothing but a browser
+ * spinner. This says what is happening and roughly why it is slow.
+ *
+ * It is progressive: with scripting off, every form still submits and the page
+ * still reloads with the answer. Nothing here is required for the page to work,
+ * and nothing generated reaches it — the same footing as the parameter switcher.
+ */
+function workingScript(): string {
+  return `<script>
+(function () {
+  document.querySelectorAll("form[data-slow]").forEach(function (form) {
+    form.addEventListener("submit", function () {
+      var note = document.getElementById("working");
+      if (note) note.className = "working on";
+      form.querySelectorAll("button, input").forEach(function (el) { el.disabled = true; });
+    });
+  });
+})();
+</script>`;
+}
+
+function workingNote(conversation: Conversation): string {
+  const what = conversation.spec ? "Working out the change" : "Building the report";
+  return `<div class="working" id="working">
+    <span class="dot"></span>
+    <span>${escapeHtml(what)} — this is the language model, and it takes a few seconds. The query itself is fast.</span>
+  </div>`;
+}
+
 function askForm(conversation: Conversation): string {
   const placeholder = conversation.spec
     ? "change it — “by month instead”, “add margin”, “only Europe”"
@@ -82,7 +130,7 @@ function askForm(conversation: Conversation): string {
        </form>`
     : "";
 
-  return `<form class="ask" method="post" action="/chat">
+  return `<form class="ask" method="post" action="/chat" data-slow>
       <input type="hidden" name="conversation" value="${escapeHtml(conversation.id)}">
       <input type="text" name="message" placeholder="${escapeHtml(placeholder)}" autofocus required>
       <button type="submit">Send</button>
@@ -98,7 +146,7 @@ function suggestions(conversation: Conversation): string {
   ];
   return `<div class="suggestions">${examples
     .map(
-      (e) => `<form method="post" action="/chat">
+      (e) => `<form method="post" action="/chat" data-slow>
         <input type="hidden" name="conversation" value="${escapeHtml(conversation.id)}">
         <input type="hidden" name="message" value="${escapeHtml(e)}">
         <button type="submit">${escapeHtml(e)}</button>
@@ -114,7 +162,7 @@ export function chatPanel(conversation: Conversation): string {
     : `<p class="empty">Ask for a report. The specification behind it stays visible, and every
        change is listed as it happens — including the ones that were assumed rather than asked for.</p>`;
 
-  return `<div class="chat">${turns}${suggestions(conversation)}${askForm(conversation)}</div>`;
+  return `<div class="chat">${turns}${suggestions(conversation)}${askForm(conversation)}${workingNote(conversation)}</div>${workingScript()}`;
 }
 
 export function chatPage(conversation: Conversation, reportHtml: string | null): string {

@@ -1,0 +1,135 @@
+import { REPORT_CSS, escapeHtml, page as shell } from "@ceniy/plumb-render";
+import type { Conversation, Turn } from "./conversation.js";
+
+/**
+ * The conversation, wrapped around a report.
+ *
+ * A plain form and a full page reload: no JavaScript, so a message cannot arrive
+ * as anything but text and the page keeps the property every other page here
+ * has. It costs a reload per turn, which at roughly a second is a price worth
+ * paying to keep the surface this small.
+ */
+
+const CHAT_CSS = `${REPORT_CSS}
+  .chat { max-width: 1120px; margin: 0 auto 24px; }
+  .ask { display: flex; gap: 8px; margin: 0 0 16px; }
+  .ask input[type=text] {
+    flex: 1; font: inherit; font-size: 15px; padding: 10px 13px;
+    border: 1px solid #a9c2da; border-radius: 6px; background: #fff;
+  }
+  .ask button {
+    font: inherit; font-size: 15px; font-weight: 600; padding: 10px 20px;
+    border: 1px solid #2f5d8a; border-radius: 6px; background: #2f5d8a; color: #fff; cursor: pointer;
+  }
+  .ask button.secondary { background: #fff; color: #2f5d8a; }
+  .turns { margin-bottom: 18px; }
+  .turn { border-left: 3px solid var(--line); padding: 2px 0 2px 13px; margin-bottom: 12px; }
+  .turn.refused, .turn.rejected { border-left-color: var(--stop-line); }
+  .turn.no-change { border-left-color: var(--warn-line); }
+  .said { font-size: 14.5px; margin: 0 0 3px; }
+  .said::before { content: "“"; } .said::after { content: "”"; }
+  .did { font-size: 13px; color: var(--muted); margin: 0; }
+  .did ul { margin: 3px 0 0; padding-left: 18px; }
+  .did li { margin: 1px 0; }
+  .did .where { color: var(--faint); }
+  .did pre { font-size: 12px; margin: 5px 0 0; }
+  .empty { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+  .suggestions form { display: inline; }
+  .suggestions button {
+    font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer;
+    border: 1px solid #cfdded; border-radius: 14px; background: #eef3f8; color: #2f5d8a;
+  }
+`;
+
+function turnView(turn: Turn): string {
+  const detail =
+    turn.note !== null
+      ? `<pre>${escapeHtml(turn.note)}</pre>`
+      : turn.changes.length > 0
+        ? `<ul>${turn.changes
+            .map((c) => `<li><span class="where">${escapeHtml(c.where)}</span> — ${escapeHtml(c.text)}</li>`)
+            .join("")}</ul>`
+        : "";
+
+  const headline =
+    turn.outcome === "created"
+      ? "built the report"
+      : turn.outcome === "changed"
+        ? "changed:"
+        : turn.outcome === "refused"
+          ? "declined:"
+          : turn.outcome === "rejected"
+            ? "blocked before running:"
+            : "understood, but nothing changed";
+
+  return `<div class="turn ${turn.outcome}">
+    <p class="said">${escapeHtml(turn.message)}</p>
+    <div class="did">${escapeHtml(headline)}${detail}</div>
+  </div>`;
+}
+
+function askForm(conversation: Conversation): string {
+  const placeholder = conversation.spec
+    ? "change it — “by month instead”, “add margin”, “only Europe”"
+    : "ask for a report — “how is each category performing?”";
+
+  const save = conversation.spec
+    ? `<form class="ask" method="post" action="/save" style="margin-top:-8px">
+         <input type="hidden" name="conversation" value="${escapeHtml(conversation.id)}">
+         <input type="text" name="id" placeholder="save it as… (letters, digits, hyphens)" pattern="[A-Za-z0-9][A-Za-z0-9-]*">
+         <button class="secondary" type="submit">Save</button>
+       </form>`
+    : "";
+
+  return `<form class="ask" method="post" action="/chat">
+      <input type="hidden" name="conversation" value="${escapeHtml(conversation.id)}">
+      <input type="text" name="message" placeholder="${escapeHtml(placeholder)}" autofocus required>
+      <button type="submit">Send</button>
+    </form>${save}`;
+}
+
+function suggestions(conversation: Conversation): string {
+  if (conversation.spec) return "";
+  const examples = [
+    "How is each product category performing?",
+    "Where does revenue come from and where is the margin?",
+    "What is our net profit by region?",
+  ];
+  return `<div class="suggestions">${examples
+    .map(
+      (e) => `<form method="post" action="/chat">
+        <input type="hidden" name="conversation" value="${escapeHtml(conversation.id)}">
+        <input type="hidden" name="message" value="${escapeHtml(e)}">
+        <button type="submit">${escapeHtml(e)}</button>
+      </form>`,
+    )
+    .join("")}</div>`;
+}
+
+/** The conversation panel, to sit above a rendered report or on its own. */
+export function chatPanel(conversation: Conversation): string {
+  const turns = conversation.turns.length
+    ? `<div class="turns">${conversation.turns.map(turnView).join("")}</div>`
+    : `<p class="empty">Ask for a report. The specification behind it stays visible, and every
+       change is listed as it happens — including the ones that were assumed rather than asked for.</p>`;
+
+  return `<div class="chat">${turns}${suggestions(conversation)}${askForm(conversation)}</div>`;
+}
+
+export function chatPage(conversation: Conversation, reportHtml: string | null): string {
+  if (reportHtml) {
+    // Splice the panel into the rendered report, so both scroll as one page.
+    return reportHtml.replace("<main>", `<main>${chatPanel(conversation)}`);
+  }
+  return shell(
+    "Ask for a report",
+    `<div style="max-width:1120px;margin:0 auto">
+       <span class="badge">User-built · not an approved report</span>
+       <h1>Ask for a report</h1>
+     </div>${chatPanel(conversation)}`,
+    CHAT_CSS,
+  );
+}
+
+export const CHAT_STYLES = CHAT_CSS;

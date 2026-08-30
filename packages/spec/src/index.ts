@@ -24,3 +24,4 @@ export * from "./execute.js";
 export * from "./quality.js";
 export * from "./quality.js";
 export * from "./binding.js";
+export * from "./diff.js";

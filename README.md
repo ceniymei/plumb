@@ -60,9 +60,10 @@ as a blank chart. A truncated one says so before anyone reads a total off it.
 ```
 packages/spec       the contract: catalog, spec, validation rules   deps: zod
 packages/render     spec + rows -> HTML                             deps: spec
+packages/generate   question -> candidate spec (OpenAI / Azure)      deps: spec
 packages/powerbi    catalog retrieval, DAX, query execution         deps: spec
-apps/cli            question -> spec, orchestration, commands       deps: all
-apps/server         saved reports, re-queried on every request      deps: spec, render, powerbi
+apps/cli            the commands                                   deps: all
+apps/server         conversation, and reports re-queried per view   deps: all
 ```
 
 The dependency arrow only ever points at `spec`. `render` and `powerbi` cannot
@@ -208,6 +209,30 @@ several people means exchanging each viewer's session for a delegated token, and
 that is deliberately not bolted on here: the entire security story rests on which
 token ran the query.
 
+### Asking, then changing your mind
+
+`npm run serve` opens on a message box. Ask for a report; then change it —
+"by month instead", "add margin", "only Europe", "drop the returns chart".
+
+A refinement **edits the specification** rather than regenerating from the new
+sentence. Regenerating would throw away every earlier decision and re-derive it
+from a message that never mentioned most of them, and the reader would watch
+their report change in ways they did not ask for.
+
+Each turn lists what changed, **computed by comparing the two specifications**
+rather than described by the model. A model narrating its own edits can be
+confidently wrong about them in exactly the way a chart title can; a diff cannot.
+Blocks are paired by what they show, not by position, so removing one block reads
+as one change rather than a cascade of retitles.
+
+That is also what makes an ambiguous first question workable. Generation may
+guess; the reader sees precisely what was guessed and says the one sentence that
+corrects it. A turn that fails validation leaves the previous report standing — a
+rejected edit is not a reason to lose the report.
+
+No JavaScript: a form post and a full reload, so a message cannot arrive as
+anything but text.
+
 ---
 
 ## Commands
@@ -222,7 +247,7 @@ token ran the query.
 | `npm run query -- '<DAX>'` | run one query against the model |
 | `npm run model <pull\|diff\|push\|refresh>` | edit the semantic model as TMDL |
 | `npm run report -- "..." --save <id>` | keep a report, to be served live |
-| `npm run serve` | serve saved reports, re-queried per request |
+| `npm run serve` | ask for a report, refine it, serve saved ones |
 | `npm run verify:access` | prove access, and diagnose it when it fails |
 
 Generation needs an API key — OpenAI or Azure OpenAI, picked from whichever is

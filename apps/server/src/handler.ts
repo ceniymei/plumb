@@ -2,8 +2,11 @@ import type { Catalog, DataAdapter } from "@ceniy/plumb-spec";
 import { describeRebind, executeReport, rebind, validateReport, formatErrors } from "@ceniy/plumb-spec";
 import { renderReportPage } from "@ceniy/plumb-render";
 import type { ModelFreshness } from "@ceniy/plumb-powerbi";
-import { loadReport, listReports } from "./store.js";
+import { bindSpec } from "@ceniy/plumb-spec";
+import { loadReport, listReports, saveReport } from "./store.js";
 import { page } from "./pages.js";
+import { chatPage, CHAT_STYLES } from "./chat-page.js";
+import { getConversation, send, startConversation } from "./conversation.js";
 
 /**
  * Turning a saved report into a response.
@@ -29,6 +32,7 @@ export interface Reply {
   status: number;
   contentType: string;
   body: string;
+  headers?: Record<string, string>;
 }
 
 const html = (status: number, body: string): Reply => ({ status, contentType: "text/html; charset=utf-8", body });
@@ -38,10 +42,20 @@ const json = (status: number, value: unknown): Reply => ({
   body: JSON.stringify(value, null, 2),
 });
 
-export async function handle(url: URL, deps: Deps): Promise<Reply> {
+export async function handle(url: URL, deps: Deps, body?: URLSearchParams): Promise<Reply> {
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
-  if (path === "/") return html(200, indexPage());
+  if (path === "/") return html(200, chatPage(startConversation(), null));
+  if (path === "/saved") return html(200, indexPage());
+  if (path === "/chat" && body) return chat(body, deps);
+  if (path === "/save" && body) return saveFromChat(body, deps);
+
+  const chatMatch = /^\/chat\/([0-9a-f-]{36})$/.exec(path);
+  if (chatMatch) {
+    const conversation = getConversation(chatMatch[1]!);
+    if (!conversation) return html(404, page("Conversation gone", "<h1>That conversation has ended</h1><p class=\"question\">Conversations live in memory, so a restart clears them. <a href=\"/\">Start another.</a></p>"));
+    return renderConversation(conversation, url, deps);
+  }
 
   const jsonMatch = /^\/report\/([^/]+)\.json$/.exec(path);
   if (jsonMatch) {
@@ -86,8 +100,65 @@ function indexPage(): string {
        <thead><tr><th>Report</th><th>Saved</th><th>Binding</th></tr></thead>
        <tbody>${rows}</tbody>
      </table></div>
-     <p class="question">Each one is re-queried when you open it.</p>`,
+     <p class="question">Each one is re-queried when you open it. <a href="/">Ask for a new one.</a></p>`,
   );
+}
+
+/**
+ * A message. Generation or refinement, validated, then the report as it now
+ * stands — including when the turn changed nothing, because the reader needs to
+ * see that too.
+ */
+async function chat(body: URLSearchParams, deps: Deps): Promise<Reply> {
+  const conversation = getConversation(body.get("conversation") ?? "");
+  if (!conversation) return redirect("/");
+
+  const message = (body.get("message") ?? "").trim();
+  if (message) await send(conversation, message, deps.catalog);
+
+  return redirect(`/chat/${conversation.id}`);
+}
+
+async function saveFromChat(body: URLSearchParams, deps: Deps): Promise<Reply> {
+  const conversation = getConversation(body.get("conversation") ?? "");
+  const id = (body.get("id") ?? "").trim();
+  if (!conversation?.spec || !id) return redirect(conversation ? `/chat/${conversation.id}` : "/");
+
+  saveReport(id, bindSpec(conversation.spec, deps.catalog, new Date().toISOString()));
+  return redirect(`/report/${encodeURIComponent(id)}`);
+}
+
+/** Redirect after a post, so a reload does not re-send the message. */
+function redirect(to: string): Reply {
+  return { status: 303, contentType: "text/html; charset=utf-8", body: "", headers: { Location: to } };
+}
+
+async function renderConversation(
+  conversation: NonNullable<ReturnType<typeof getConversation>>,
+  url: URL,
+  deps: Deps,
+): Promise<Reply> {
+  if (!conversation.spec) return html(200, chatPage(conversation, null));
+
+  const results = await executeReport({
+    report: conversation.spec,
+    catalog: deps.catalog,
+    adapter: deps.adapter,
+    parameterValue: url.searchParams.get("value") ?? undefined,
+  });
+
+  const reportHtml = await renderReportPage({
+    report: conversation.spec,
+    catalog: deps.catalog,
+    results,
+    options: {
+      link: (value) => `/chat/${conversation.id}?value=${encodeURIComponent(value)}`,
+      selected: results.variants[0]?.value,
+      dataAsOf: await deps.freshness(),
+    },
+  });
+
+  return html(200, chatPage(conversation, reportHtml.replace("</style>", `${CHAT_STYLES}</style>`)));
 }
 
 async function renderSaved(id: string, url: URL, deps: Deps): Promise<Reply> {

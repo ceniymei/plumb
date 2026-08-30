@@ -5,7 +5,7 @@ import type { Catalog } from "@ceniy/plumb-spec";
 import { DEFAULT_CATALOG_PATH } from "@ceniy/plumb-spec";
 import { createAdapter } from "../adapters.js";
 import { answerQuestion, type PipelineOutcome } from "../pipeline.js";
-import { isDeterministic } from "../nl2spec/client.js";
+import { isDeterministic } from "@ceniy/plumb-generate";
 import { compile } from "@ceniy/plumb-powerbi";
 import { bold, dim, fail, green, heading, parseArgs, red, yellow } from "./args.js";
 

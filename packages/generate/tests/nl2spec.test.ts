@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildFixtureCatalog } from "@ceniy/plumb-spec/fixture";
-import { renderCatalog, SYSTEM_PROMPT, buildUserMessage } from "../src/nl2spec/prompt.js";
-import { wireToSpecCandidate } from "../src/nl2spec/generate.js";
-import type { WireSpec } from "../src/nl2spec/wire-schema.js";
+import { renderCatalog, SYSTEM_PROMPT, buildUserMessage } from "../src/index.js";
+import { wireToSpecCandidate } from "../src/index.js";
+import type { WireSpec } from "../src/index.js";
 import { validateSpec } from "@ceniy/plumb-spec";
 
 const catalog = buildFixtureCatalog();

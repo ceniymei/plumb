@@ -13,6 +13,7 @@
     "@ceniy/plumb-spec": "*",
     "@ceniy/plumb-render": "*",
     "@ceniy/plumb-powerbi": "*",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "@ceniy/plumb-generate": "*"
   }
 }

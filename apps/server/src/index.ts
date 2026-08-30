@@ -38,14 +38,30 @@ async function build(): Promise<Deps> {
   return { catalog, adapter, freshness: () => getFreshness(token.accessToken) };
 }
 
+/** Form posts only — there is no API surface here, and nothing accepts JSON. */
+async function readBody(req: import("node:http").IncomingMessage): Promise<URLSearchParams | undefined> {
+  if (req.method !== "POST") return undefined;
+
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    if (size > 64_000) throw new Error("Request body too large");
+    chunks.push(chunk as Buffer);
+  }
+  return new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
+}
+
 const deps = await build();
 
 createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
 
-  handle(url, deps)
+  readBody(req)
+    .then((body) => handle(url, deps, body))
     .then((reply) => {
       res.writeHead(reply.status, {
+        ...reply.headers,
         "Content-Type": reply.contentType,
         // Every result is specific to the viewer, because row-level security
         // makes it so. Nothing in front of this may cache it.

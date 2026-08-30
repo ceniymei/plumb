@@ -13,6 +13,7 @@
     "@ceniy/plumb-powerbi": "*",
     "dotenv": "^16.4.7",
     "openai": "^4.77.0",
-    "@ceniy/plumb-server": "*"
+    "@ceniy/plumb-server": "*",
+    "@ceniy/plumb-generate": "*"
   }
 }

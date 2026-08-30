@@ -1,12 +1,12 @@
 import type { Catalog } from "@ceniy/plumb-spec";
 import type { Refusal, ReportSpec } from "@ceniy/plumb-spec";
 import type { DataAdapter, ResultSet } from "@ceniy/plumb-spec";
-import { generateSpec } from "./nl2spec/generate.js";
+import { generateSpec } from "@ceniy/plumb-generate";
 import { validateSpec, type ValidationError } from "@ceniy/plumb-spec";
 import { compile } from "@ceniy/plumb-powerbi";
 import { renderRefusal, renderReport, renderValidationFailure } from "@ceniy/plumb-render";
 import type { ReportDoc } from "@ceniy/plumb-spec";
-import { generateReport } from "./nl2spec/generate-report.js";
+import { generateReport } from "@ceniy/plumb-generate";
 import { validateReport } from "@ceniy/plumb-spec";
 import { executeReport, type ReportResult } from "@ceniy/plumb-spec";
 import { renderReportPage } from "@ceniy/plumb-render";

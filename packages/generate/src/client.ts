@@ -1,5 +1,5 @@
 import OpenAI, { AzureOpenAI } from "openai";
-import { config } from "../config.js";
+import { config } from "./config.js";
 
 /**
  * The one place that talks to a language model.

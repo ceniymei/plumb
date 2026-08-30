@@ -15,9 +15,36 @@ const DIR = process.env["PLUMB_STORE"] ?? "out/reports";
 
 export type StoredReport = SavedSpec<ReportDoc>;
 
+const VALID_ID = /^[a-z0-9][a-z0-9-]{0,63}$/i;
+
+export function isValidId(id: string): boolean {
+  return VALID_ID.test(id);
+}
+
+/**
+ * A name a person would type, turned into something safe to put in a path.
+ *
+ * People name a report "2016 product performance", not "2016-product-
+ * performance" — asking them to invent an identifier is asking them to do the
+ * computer's job, and getting it wrong should not be an error they have to
+ * understand.
+ *
+ * Returns an empty string when nothing usable survives, which the caller has to
+ * handle rather than paper over.
+ */
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64)
+    .replace(/-+$/, "");
+}
+
 function pathFor(id: string): string {
-  // Ids come in from the URL, so they are constrained rather than trusted.
-  if (!/^[a-z0-9][a-z0-9-]{0,63}$/i.test(id)) throw new Error(`Bad report id: ${id}`);
+  // Ids reach here from a URL as well as from a form, so they are constrained
+  // rather than trusted. This stays strict; callers make it friendly.
+  if (!isValidId(id)) throw new Error(`Bad report id: ${id}`);
   return join(DIR, `${id}.json`);
 }
 
@@ -28,7 +55,17 @@ export function saveReport(id: string, report: StoredReport): string {
   return path;
 }
 
+export function reportExists(id: string): boolean {
+  return isValidId(id) && existsSync(pathFor(id));
+}
+
+/**
+ * An id that could never be written cannot name a stored report, so an invalid
+ * one is simply absent — the same refusal as before, without a stack trace where
+ * a "not found" belongs.
+ */
 export function loadReport(id: string): StoredReport | null {
+  if (!isValidId(id)) return null;
   const path = pathFor(id);
   if (!existsSync(path)) return null;
   return JSON.parse(readFileSync(path, "utf8")) as StoredReport;

@@ -129,7 +129,7 @@ function askForm(conversation: Conversation): string {
   const save = conversation.spec
     ? `<form class="ask" method="post" action="/save" style="margin-top:-8px">
          <input type="hidden" name="conversation" value="${escapeHtml(conversation.id)}">
-         <input type="text" name="id" placeholder="save it as… (letters, digits, hyphens)" pattern="[A-Za-z0-9][A-Za-z0-9-]*">
+         <input type="text" name="id" placeholder="save it as… “2016 product performance”">
          <button class="secondary" type="submit">Save</button>
        </form>`
     : "";

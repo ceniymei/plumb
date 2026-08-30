@@ -3,7 +3,7 @@ import { describeRebind, executeReport, rebind, validateReport, formatErrors } f
 import { renderReportPage } from "@ceniy/plumb-render";
 import type { ModelFreshness } from "@ceniy/plumb-powerbi";
 import { bindSpec } from "@ceniy/plumb-spec";
-import { loadReport, listReports, saveReport } from "./store.js";
+import { loadReport, listReports, reportExists, saveReport, slugify } from "./store.js";
 import { page } from "./pages.js";
 import { chatPage, CHAT_STYLES } from "./chat-page.js";
 import { getConversation, send, startConversation } from "./conversation.js";
@@ -137,8 +137,49 @@ function lostConversation(message: string | null): string {
 
 async function saveFromChat(body: URLSearchParams, deps: Deps): Promise<Reply> {
   const conversation = getConversation(body.get("conversation") ?? "");
-  const id = (body.get("id") ?? "").trim();
-  if (!conversation?.spec || !id) return redirect(conversation ? `/chat/${conversation.id}` : "/");
+  if (!conversation?.spec) return html(410, lostConversation(null));
+
+  const typed = (body.get("id") ?? "").trim();
+  if (!typed) return redirect(`/chat/${conversation.id}`);
+
+  // Whatever they typed is a name. Turning it into something a filesystem will
+  // accept is this program's job, not theirs.
+  const id = slugify(typed);
+  if (!id) {
+    return html(
+      400,
+      page(
+        "That name cannot be used",
+        `<h1>That name cannot be used</h1>
+         <div class="note stop"><p>“${escape(typed)}” leaves nothing usable once it is
+         reduced to letters, digits and hyphens. Try a name with some Latin letters or digits in it.</p></div>
+         <p class="question"><a href="/chat/${conversation.id}">Back to the report</a></p>`,
+      ),
+    );
+  }
+
+  // Overwriting someone's saved report because a name collided is data loss, so
+  // it takes a second, deliberate click.
+  if (reportExists(id) && body.get("overwrite") !== "1") {
+    return html(
+      409,
+      page(
+        "That name is taken",
+        `<h1>“${escape(id)}” already exists</h1>
+         <p class="question">Saving would replace it. There is no undo.</p>
+         <form method="post" action="/save">
+           <input type="hidden" name="conversation" value="${escape(conversation.id)}">
+           <input type="hidden" name="id" value="${escape(id)}">
+           <input type="hidden" name="overwrite" value="1">
+           <button type="submit">Replace it</button>
+         </form>
+         <p class="question">
+           <a href="/report/${encodeURIComponent(id)}">See what is there now</a> ·
+           <a href="/chat/${conversation.id}">Back, and pick another name</a>
+         </p>`,
+      ),
+    );
+  }
 
   saveReport(id, bindSpec(conversation.spec, deps.catalog, new Date().toISOString()));
   return redirect(`/report/${encodeURIComponent(id)}`);

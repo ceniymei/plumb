@@ -180,6 +180,11 @@ npm run report -- "how is each category performing" --save categories
 npm run serve
 ```
 
+Saving takes a name, not an identifier — "2016 product performance" becomes
+`2016-product-performance`, because inventing a slug is the program's job.
+Saving over an existing report takes a second, deliberate click; there is no
+undo, and a name collision is not consent.
+
 Saving stores the spec together with the stable ids it was bound against, so the
 server rebinds before it validates: a report saved in March is not a report about
 the model in September. A rename is followed and announced in a banner; a

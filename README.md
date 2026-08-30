@@ -256,3 +256,9 @@ A page carries no external asset and makes no network request. A parameterised
 report carries one small hand-written script that shows and hides pre-rendered
 variants. The invariant is not "no JavaScript" — it is that nothing generated
 becomes markup or code.
+
+---
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

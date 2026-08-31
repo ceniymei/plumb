@@ -12,6 +12,18 @@ The point is the middle step. Generating a chart from a sentence is not hard any
 more; being able to state, and test, what the generated thing is *not permitted*
 to do is where the work is.
 
+![A conversation: a report built from a question, a change applied and listed as a diff, and a request declined because the measure does not exist](screenshots/conversation.png)
+
+Three turns, in order. A question builds a five-view report. "Only Europe."
+changes one filter — and the change is listed by **comparing the two
+specifications**, not described by the model. Then "Add net profit to the detail
+table." is **declined**: the model has `Total Sales` and `Total Cost`, and
+subtracting them to invent a definition of profit is precisely what a spec has no
+field to express. The previous report is still standing underneath.
+
+Every screenshot here is a real run against a Power BI semantic model holding
+Microsoft's AdventureWorks sample data — nothing is mocked up.
+
 ```bash
 git clone https://github.com/ceniymei/plumb && cd plumb && npm install && npm test
 ```
@@ -184,6 +196,15 @@ npm run serve
 `/` asks for a report, `/saved` lists what has been kept, and every page links
 to both. A saved report lives at `/report/<name>` and is re-queried each time it
 is opened; `/report/<name>.json` is the specification behind it.
+
+![A served report: the question it came from, a reader-chosen category, the filter that applies to every view, the identity the query ran as, and each view labelled with the measures and grouping behind it](screenshots/report.png)
+
+The same report, served. Four things on that page are there on purpose: the
+question it was generated from, the choice the reader is allowed to make, the
+filter that applies to every view below, and **the identity the query actually
+ran as** — because someone with different permissions will correctly see
+different numbers for this same report. Each view states its own measures and
+grouping, so a title is never the only account of what is being shown.
 
 A saved report opens for editing: **Continue editing** puts it back in a
 conversation, rebound against the model as it now is, and saving back to the same

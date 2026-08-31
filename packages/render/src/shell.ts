@@ -24,6 +24,22 @@ export const BASE_CSS = `
     margin: 0; padding: 32px 24px; background: var(--bg); color: var(--ink);
     font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
+  /*
+   * Links.
+   *
+   * Without this they fall back to the browser's blue-then-purple, which is the
+   * one colour on the page nobody chose — a saved-report list rendered as
+   * default hyperlinks looks like an unstyled directory index sitting inside an
+   * otherwise considered page. Prose links keep their underline: colour alone
+   * is not a link, and most of these sit mid-sentence on a page explaining what
+   * just went wrong.
+   */
+  a { color: var(--accent); text-underline-offset: 2px; text-decoration-thickness: 1px; }
+  a:hover { color: #24486b; }
+  /* In a table of report names the column heading already says what they are,
+     so the underline is noise until you reach for one. */
+  td a { text-decoration: none; }
+  td a:hover { text-decoration: underline; }
   .badge {
     display: inline-block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
     color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px;

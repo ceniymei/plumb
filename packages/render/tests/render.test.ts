@@ -4,6 +4,7 @@ import { FixtureAdapter } from "@ceniy/plumb-spec/fixture";
 import { compile } from "@ceniy/plumb-powerbi";
 import { ReportSpecSchema } from "@ceniy/plumb-spec";
 import { renderReport, renderRefusal } from "@ceniy/plumb-render";
+import { BASE_CSS, REPORT_CSS, SINGLE_CSS } from "@ceniy/plumb-render";
 import { normalizeRows } from "@ceniy/plumb-powerbi";
 
 const catalog = buildFixtureCatalog();
@@ -141,5 +142,19 @@ describe("render engine", () => {
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img src=x");
     expect(html).toContain("&lt;b&gt;profit&lt;/b&gt;");
+  });
+});
+
+describe("the page shell", () => {
+  /**
+   * Nothing in this package emits a plain link — the server does, on the saved
+   * list and on every page that explains a failure. Those pages borrow this
+   * stylesheet, and when it says nothing about `a` they render in the browser's
+   * blue-then-purple: the one colour on the page nobody chose.
+   */
+  it("styles links, so a page carrying one is not left to the browser's defaults", () => {
+    for (const css of [BASE_CSS, SINGLE_CSS, REPORT_CSS]) {
+      expect(css).toMatch(/(^|[\s}])a\s*\{[^}]*color:/);
+    }
   });
 });

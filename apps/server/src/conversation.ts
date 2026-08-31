@@ -17,7 +17,7 @@ import { generateReport, refineReport } from "@ceniy/plumb-generate";
 
 export interface Turn {
   message: string;
-  outcome: "created" | "changed" | "refused" | "rejected" | "no-change";
+  outcome: "created" | "changed" | "refused" | "rejected" | "no-change" | "failed";
   /** Computed from the two specs, never described by the model. */
   changes: SpecChange[];
   /** Present when the model declined, or validation did. */
@@ -69,6 +69,20 @@ function rejectionNote(errors: ValidationError[]): string {
 }
 
 /**
+ * The model could not be reached at all.
+ *
+ * A network hiccup, a rate limit, a key that expired this morning. None of them
+ * are a reason to lose the report: the previous specification is still valid,
+ * still on the screen, and the reader can simply ask again. Letting this escape
+ * takes the whole page down and replaces a working report with the word
+ * "Internal error", which is the worst possible answer to a dropped packet.
+ */
+function failureNote(err: unknown): string {
+  const detail = err instanceof Error ? err.message : String(err);
+  return `The language model could not be reached, so nothing was changed. Ask again.\n${detail}`;
+}
+
+/**
  * One message.
  *
  * Generation when there is nothing yet, refinement when there is. Both produce a
@@ -79,9 +93,22 @@ export async function send(conversation: Conversation, message: string, catalog:
   const started = Date.now();
   const previous = conversation.spec;
 
-  const result = previous
-    ? await refineReport(catalog, previous, message)
-    : await generateReport(catalog, message);
+  let result;
+  try {
+    result = previous
+      ? await refineReport(catalog, previous, message)
+      : await generateReport(catalog, message);
+  } catch (err) {
+    const turn: Turn = {
+      message,
+      outcome: "failed",
+      changes: [],
+      note: failureNote(err),
+      elapsedMs: Date.now() - started,
+    };
+    conversation.turns.push(turn);
+    return turn;
+  }
 
   if (result.status === "refusal") {
     const turn: Turn = {

@@ -29,7 +29,7 @@ const CHAT_CSS = `${REPORT_CSS}${NAV_CSS}
   .ask button.secondary { background: #fff; color: #2f5d8a; }
   .turns { margin-bottom: 18px; }
   .turn { border-left: 3px solid var(--line); padding: 2px 0 2px 13px; margin-bottom: 12px; }
-  .turn.refused, .turn.rejected { border-left-color: var(--stop-line); }
+  .turn.refused, .turn.rejected, .turn.failed { border-left-color: var(--stop-line); }
   .turn.no-change { border-left-color: var(--warn-line); }
   .said { font-size: 14.5px; margin: 0 0 3px; }
   .said::before { content: "“"; } .said::after { content: "”"; }
@@ -77,7 +77,9 @@ function turnView(turn: Turn): string {
           ? "declined:"
           : turn.outcome === "rejected"
             ? "blocked before running:"
-            : "understood, but nothing changed";
+            : turn.outcome === "failed"
+              ? "could not reach the model:"
+              : "understood, but nothing changed";
 
   return `<div class="turn ${turn.outcome}">
     <p class="said">${escapeHtml(turn.message)}</p>
